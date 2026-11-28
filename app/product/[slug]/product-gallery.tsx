@@ -935,7 +935,6 @@ const zoomButtonStyle = {
 const quantityButtonStyle = {
   width: 32,
   height: 32,
-  background: '#171717',
   background: '#ffffff',
   color: '#171717',
   border: '1px solid #dddddd',
