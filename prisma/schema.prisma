@@ -1,0 +1,327 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Brand {
+  id                     String        @id @default(cuid())
+  name                   String
+  slug                   String        @unique
+  domain                 String?       @unique
+  logoUrl                String?
+
+  // General Website Settings
+  tagline                String?
+  contactPhone           String?
+  contactEmail           String?
+  contactAddress         String?       @db.Text
+
+  // Branding Settings
+  faviconUrl             String?
+
+  // Theme Colors
+  primaryColor           String        @default("#c9a45d")
+  secondaryColor         String        @default("#090909")
+
+  // Header & Footer Settings
+  headerAnnouncement     String?
+  footerText             String?       @db.Text
+
+  // Delivery Settings
+  currency               String        @default("BDT")
+  defaultDhakaDelivery   Int           @default(70)
+  defaultOutsideDelivery Int           @default(120)
+
+  isActive               Boolean       @default(true)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+
+  // Existing Relations
+  products               Product[]
+  categories             Category[]
+  customers              Customer[]
+  orders                 Order[]
+  landingPages           LandingPage[]
+
+  // Animated Hero Settings
+  heroEnabled            Boolean       @default(true)
+  heroMode               String        @default("MANUAL")
+  heroAutoplay           Boolean       @default(true)
+  heroInterval           Int           @default(5000)
+  heroAnimation          String        @default("PREMIUM")
+  heroSlides             HeroSlide[]
+
+  // Customer Reviews
+  reviews                Review[]
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  brandId  String
+  name     String
+  slug     String
+  brand    Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@unique([brandId, slug])
+  @@index([brandId])
+}
+
+model Product {
+  id             String        @id @default(cuid())
+  brandId        String
+  categoryId     String?
+  name           String
+  slug           String
+  sku            String?
+  description    String?       @db.Text
+  price          Int
+  compareAtPrice Int?
+  stock          Int           @default(0)
+  imageUrl       String?
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  brand          Brand         @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  category       Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  orderItems     OrderItem[]
+  images         ProductImage[]
+  sizes          ProductSize[]
+  landingPages   LandingPage[]
+
+  // Animated Hero Relation
+  heroSlides     HeroSlide[]
+
+  // Customer Reviews
+  reviews        Review[]
+
+  // Inventory Stock History
+  stockMovements ProductStockMovement[]
+
+  @@unique([brandId, slug])
+  @@index([brandId, isActive])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String   @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model ProductSize {
+  id              String      @id @default(cuid())
+  productId       String
+  value           String
+  stock           Int         @default(0)
+  sortOrder       Int         @default(0)
+  createdAt       DateTime    @default(now())
+
+  product         Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // Inventory Stock History
+  stockMovements  ProductStockMovement[]
+
+  @@unique([productId, value])
+  @@index([productId, sortOrder])
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  brandId   String
+  name      String
+  phone     String
+  email     String?
+  district  String?
+  area      String?
+  address   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  orders    Order[]
+
+  @@unique([brandId, phone])
+  @@index([brandId])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  brandId        String
+  customerId     String
+  subtotal       Int
+  deliveryCharge Int
+  discount       Int         @default(0)
+  total          Int
+  paymentMethod  String      @default("COD")
+  status         String      @default("PENDING")
+
+  // Automatic Inventory Stock Deduction
+  stockDeducted  Boolean     @default(false)
+
+  source         String      @default("WEBSITE")
+  notes          String?     @db.Text
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  brand          Brand       @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  customer       Customer    @relation(fields: [customerId], references: [id])
+  items          OrderItem[]
+  shipment       Shipment?
+
+  @@index([brandId, status, createdAt])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  productId   String
+  productName String
+  unitPrice   Int
+  quantity    Int
+  lineTotal   Int
+  size        String?
+
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product @relation(fields: [productId], references: [id])
+}
+
+model Shipment {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+  courier       String   @default("STEADFAST")
+  consignmentId String?
+  trackingCode  String?
+  status        String   @default("NOT_BOOKED")
+  rawResponse   Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model LandingPage {
+  id        String   @id @default(cuid())
+  brandId   String
+  productId String?
+  title     String
+  slug      String
+  status    String   @default("DRAFT")
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([brandId, slug])
+  @@index([productId])
+}
+
+// =========================================
+// STYLETECH BD - ANIMATED HERO SLIDES
+// =========================================
+
+model HeroSlide {
+  id          String   @id @default(cuid())
+  brandId     String
+  productId   String?
+
+  // Promotion Type
+  // NEW_ARRIVALS, FLASH_SALE, SPECIAL_OFFER
+  type        String   @default("NEW_ARRIVALS")
+
+  title       String
+  subtitle    String?
+  description String?  @db.Text
+
+  imageUrl    String?  @db.Text
+
+  buttonText  String?
+  buttonLink  String?
+
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+
+  startsAt    DateTime?
+  endsAt      DateTime?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  brand       Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([brandId, isActive, sortOrder])
+  @@index([productId])
+  @@index([type])
+}
+
+// =========================================
+// STYLETECH BD - CUSTOMER REVIEWS
+// =========================================
+
+model Review {
+  id               String   @id @default(cuid())
+  brandId          String
+  productId        String?
+
+  customerName     String
+  customerLocation String?
+  rating           Int
+  title            String?
+  comment          String   @db.Text
+  customerImage    String?  @db.Text
+
+  isPublished      Boolean  @default(false)
+  isFeatured       Boolean  @default(false)
+  sortOrder        Int      @default(0)
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  brand            Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  product          Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([brandId, isPublished, sortOrder])
+  @@index([productId])
+  @@index([rating])
+}
+
+// =========================================
+// STYLETECH BD - INVENTORY STOCK HISTORY
+// =========================================
+
+model ProductStockMovement {
+  id            String       @id @default(cuid())
+  productId     String
+  productSizeId String?
+
+  type          String
+  quantity      Int
+  previousStock Int
+  newStock      Int
+  note          String?      @db.Text
+
+  createdAt     DateTime     @default(now())
+
+  product       Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productSize   ProductSize? @relation(fields: [productSizeId], references: [id], onDelete: SetNull)
+
+  @@index([productId, createdAt])
+  @@index([productSizeId])
+  @@index([type])
+}

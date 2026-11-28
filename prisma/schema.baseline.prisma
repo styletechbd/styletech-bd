@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Brand {
+  id                     String        @id @default(cuid())
+  name                   String
+  slug                   String        @unique
+  domain                 String?       @unique
+  logoUrl                String?
+  currency               String        @default("BDT")
+  defaultDhakaDelivery   Int           @default(70)
+  defaultOutsideDelivery Int           @default(120)
+  isActive               Boolean       @default(true)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  products               Product[]
+  categories             Category[]
+  customers              Customer[]
+  orders                 Order[]
+  landingPages           LandingPage[]
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  brandId  String
+  name     String
+  slug     String
+  brand    Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  products Product[]
+
+  @@unique([brandId, slug])
+  @@index([brandId])
+}
+
+model Product {
+  id             String      @id @default(cuid())
+  brandId        String
+  categoryId     String?
+  name           String
+  slug           String
+  sku            String?
+  description    String?     @db.Text
+  price          Int
+  compareAtPrice Int?
+  stock          Int         @default(0)
+  imageUrl       String?
+  isActive       Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  brand          Brand       @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  category       Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  orderItems     OrderItem[]
+  @@unique([brandId, slug])
+  @@index([brandId, isActive])
+}
+
+
+model Customer {
+  id        String   @id @default(cuid())
+  brandId   String
+  name      String
+  phone     String
+  email     String?
+  district  String?
+  area      String?
+  address   String?  @db.Text
+  createdAt DateTime @default(now())
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  orders    Order[]
+
+  @@unique([brandId, phone])
+  @@index([brandId])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  orderNumber    String      @unique
+  brandId        String
+  customerId     String
+  subtotal       Int
+  deliveryCharge Int
+  discount       Int         @default(0)
+  total          Int
+  paymentMethod  String      @default("COD")
+  status         String      @default("PENDING")
+  source         String      @default("WEBSITE")
+  notes          String?     @db.Text
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  brand          Brand       @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  customer       Customer    @relation(fields: [customerId], references: [id])
+  items          OrderItem[]
+  shipment       Shipment?
+
+  @@index([brandId, status, createdAt])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  productId   String
+  productName String
+  unitPrice   Int
+  quantity    Int
+  lineTotal   Int
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product @relation(fields: [productId], references: [id])
+}
+
+model Shipment {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+  courier       String   @default("STEADFAST")
+  consignmentId String?
+  trackingCode  String?
+  status        String   @default("NOT_BOOKED")
+  rawResponse   Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model LandingPage {
+  id        String   @id @default(cuid())
+  brandId   String
+  title     String
+  slug      String
+  status    String   @default("DRAFT")
+  content   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@unique([brandId, slug])
+}
+

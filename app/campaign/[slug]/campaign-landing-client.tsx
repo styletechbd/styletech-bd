@@ -1,0 +1,1445 @@
+
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+
+type CampaignData = {
+  id: string;
+  title: string;
+  slug: string;
+  content: unknown;
+};
+
+type ProductData = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  sku: string | null;
+  categoryName: string;
+  images: string[];
+  sizes: string[];
+};
+
+type Props = {
+  campaign: CampaignData;
+  product: ProductData;
+};
+
+type CartItem = {
+  productId: string;
+  productSlug: string;
+  name: string;
+  price: number;
+  compareAtPrice: number | null;
+  image: string;
+  size: string | null;
+  quantity: number;
+  stock: number;
+};
+
+function readContent(content: unknown): Record<string, any> {
+  if (typeof content === 'string') {
+    try {
+      const parsed = JSON.parse(content);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return content && typeof content === 'object'
+    ? (content as Record<string, any>)
+    : {};
+}
+
+function money(value: number) {
+  return `৳${new Intl.NumberFormat('en-BD').format(value)}`;
+}
+
+export default function CampaignLandingClient({
+  campaign,
+  product,
+}: Props) {
+  const content = useMemo(
+    () => readContent(campaign.content),
+    [campaign.content]
+  );
+
+  const heroTitle = content.heroTitle || product.name;
+
+  const heroSubtitle =
+    content.heroSubtitle ||
+    product.description ||
+    'আপনার প্রতিদিনের ব্যবহারের জন্য প্রিমিয়াম কমফোর্ট ও স্টাইল।';
+
+  const buttonText =
+    content.buttonText || 'এখনই অর্ডার করুন';
+
+  const productDetails = content.productDetails || {};
+  const sizeGuide = content.sizeGuide || {};
+
+  const images = useMemo(
+    () => product.images.filter(Boolean),
+    [product.images]
+  );
+
+  const [activeImage, setActiveImage] = useState(0);
+  const [selectedSize, setSelectedSize] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [showZoom, setShowZoom] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const selectedImage = images[activeImage] || '';
+
+  // Discount calculation
+  const hasDiscount =
+    product.compareAtPrice !== null &&
+    product.compareAtPrice > product.price;
+
+  const discountPercent = hasDiscount
+    ? Math.round(
+        ((product.compareAtPrice! - product.price) /
+          product.compareAtPrice!) *
+          100
+      )
+    : 0;
+
+  const discountAmount = hasDiscount
+    ? product.compareAtPrice! - product.price
+    : 0;
+
+  // Scroll reveal animation
+  useEffect(() => {
+    const elements = document.querySelectorAll('.reveal');
+
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) =>
+        element.classList.add('is-visible')
+      );
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: '0px 0px -35px 0px',
+      }
+    );
+
+    elements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, []);
+
+  // Close modals with Escape key
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowSizeGuide(false);
+        setShowZoom(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const addToCart = (buyNow: boolean) => {
+    setMessage('');
+
+    if (product.stock <= 0) {
+      setMessage('দুঃখিত, এই প্রোডাক্টটি বর্তমানে স্টকে নেই।');
+      return;
+    }
+
+    if (product.sizes.length > 0 && !selectedSize) {
+      setMessage('অর্ডার করার আগে আপনার সাইজ নির্বাচন করুন।');
+      return;
+    }
+
+    if (quantity < 1 || quantity > product.stock) {
+      setMessage('স্টকের পরিমাণ অনুযায়ী Quantity নির্বাচন করুন।');
+      return;
+    }
+
+    try {
+      const existingCart: CartItem[] = JSON.parse(
+        localStorage.getItem('styletech-cart') || '[]'
+      );
+
+      const existingIndex = existingCart.findIndex(
+        (item) =>
+          item.productId === product.id &&
+          item.size === (selectedSize || null)
+      );
+
+      if (existingIndex >= 0) {
+        const newQuantity =
+          existingCart[existingIndex].quantity + quantity;
+
+        if (newQuantity > product.stock) {
+          setMessage(
+            'আপনার নির্বাচিত সাইজের জন্য পর্যাপ্ত স্টক নেই।'
+          );
+          return;
+        }
+
+        existingCart[existingIndex] = {
+          ...existingCart[existingIndex],
+          price: product.price,
+          compareAtPrice: product.compareAtPrice,
+          stock: product.stock,
+          quantity: newQuantity,
+        };
+      } else {
+        existingCart.push({
+          productId: product.id,
+          productSlug: product.slug,
+          name: product.name,
+          price: product.price,
+          compareAtPrice: product.compareAtPrice,
+          image: selectedImage,
+          size: selectedSize || null,
+          quantity,
+          stock: product.stock,
+        });
+      }
+
+      localStorage.setItem(
+        'styletech-cart',
+        JSON.stringify(existingCart)
+      );
+
+      if (buyNow) {
+        window.location.href = '/checkout';
+        return;
+      }
+
+      setMessage('প্রোডাক্টটি সফলভাবে Cart-এ যোগ হয়েছে।');
+    } catch {
+      setMessage('Cart আপডেট করা যায়নি। আবার চেষ্টা করুন।');
+    }
+  };
+
+  return (
+    <main className="campaign-page">
+      <style jsx global>{`
+        * {
+          box-sizing: border-box;
+        }
+
+        html {
+          scroll-behavior: smooth;
+          scroll-padding-top: 85px;
+        }
+
+        body {
+          margin: 0;
+          background: #fff;
+          color: #171717;
+          font-family: Arial, Helvetica, sans-serif;
+        }
+
+        button,
+        a {
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .campaign-page {
+          --luxury-red: #b51f32;
+          --luxury-red-dark: #94182a;
+          --luxury-gold: #b69a67;
+          --luxury-border: #ededed;
+          --luxury-muted: #777;
+
+          min-height: 100vh;
+          overflow: hidden;
+          background: #fff;
+          color: #171717;
+        }
+
+        @keyframes luxuryFade {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes luxuryFadeUp {
+          from {
+            opacity: 0;
+            transform: translateY(28px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes luxuryFadeDown {
+          from {
+            opacity: 0;
+            transform: translateY(-15px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes luxuryZoom {
+          from {
+            opacity: 0;
+            transform: scale(1.045);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+
+        @keyframes luxuryPop {
+          from {
+            opacity: 0;
+            transform: scale(.94);
+          }
+          to {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+
+        .reveal {
+          opacity: 0;
+          transform: translateY(32px);
+          transition:
+            opacity .8s ease,
+            transform .8s cubic-bezier(.2,.7,.2,1);
+        }
+
+        .reveal.is-visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: .08s; }
+        .reveal-delay-2 { transition-delay: .16s; }
+        .reveal-delay-3 { transition-delay: .24s; }
+
+        .campaign-header {
+          position: sticky;
+          top: 0;
+          z-index: 20;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 15px;
+          padding: 18px 6%;
+          background: rgba(255,255,255,.88);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border-bottom: 1px solid rgba(230,230,230,.85);
+          box-shadow: 0 4px 20px rgba(0,0,0,.025);
+          animation: luxuryFadeDown .65s ease both;
+        }
+
+        .brand-logo {
+          color: #171717;
+          font-weight: 900;
+          letter-spacing: 2px;
+          text-decoration: none;
+          font-size: 19px;
+          transition: color .3s ease;
+        }
+
+        .brand-logo:hover { color: var(--luxury-red); }
+
+        .header-link {
+          color: var(--luxury-red);
+          text-decoration: none;
+          font-size: 13px;
+          font-weight: 800;
+          transition: color .25s ease;
+        }
+
+        .header-link:hover { color: var(--luxury-red-dark); }
+
+        .hero {
+          position: relative;
+          isolation: isolate;
+          overflow: hidden;
+          padding: 85px 6% 75px;
+          text-align: center;
+          background:
+            radial-gradient(
+              ellipse at 50% 0%,
+              rgba(255,231,228,.75),
+              transparent 60%
+            ),
+            linear-gradient(135deg, #fff, #fafafa);
+        }
+
+        .hero::before {
+          content: '';
+          position: absolute;
+          z-index: -1;
+          width: 380px;
+          height: 380px;
+          top: -260px;
+          left: calc(50% - 190px);
+          border-radius: 50%;
+          background: rgba(255,255,255,.75);
+          filter: blur(25px);
+        }
+
+        .eyebrow {
+          color: var(--luxury-red);
+          font-size: 12px;
+          letter-spacing: 3px;
+          font-weight: 800;
+          text-transform: uppercase;
+          animation: luxuryFadeUp .75s ease both;
+        }
+
+        .hero h1 {
+          max-width: 850px;
+          margin: 20px auto;
+          font-size: clamp(32px, 6vw, 58px);
+          line-height: 1.13;
+          font-weight: 900;
+          letter-spacing: -.8px;
+          animation: luxuryFadeUp .85s ease .12s both;
+        }
+
+        .hero p {
+          max-width: 650px;
+          margin: 0 auto;
+          color: #777;
+          line-height: 1.9;
+          font-size: 16px;
+          animation: luxuryFadeUp .85s ease .23s both;
+        }
+
+        .hero-button {
+          display: inline-block;
+          margin-top: 30px;
+          padding: 16px 34px;
+          background: var(--luxury-red);
+          color: #fff;
+          border-radius: 8px;
+          font-weight: 800;
+          text-decoration: none;
+          box-shadow: 0 10px 28px rgba(181,31,50,.18);
+          animation: luxuryFadeUp .85s ease .34s both;
+          transition:
+            transform .35s ease,
+            box-shadow .35s ease,
+            background .35s ease;
+        }
+
+        .hero-button:hover {
+          transform: translateY(-4px);
+          background: var(--luxury-red-dark);
+          box-shadow: 0 17px 35px rgba(181,31,50,.25);
+        }
+
+        .main-content {
+          max-width: 1250px;
+          margin: auto;
+          padding: 60px 6%;
+        }
+
+        .product-grid {
+          display: grid;
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+          gap: 55px;
+          align-items: start;
+        }
+
+        .gallery-main {
+          width: 100%;
+          aspect-ratio: 1 / 1;
+          border-radius: 19px;
+          overflow: hidden;
+          background: linear-gradient(145deg, #fafafa, #f3f3f3);
+          border: 1px solid #ededed;
+          cursor: zoom-in;
+          box-shadow: 0 8px 30px rgba(0,0,0,.025);
+          transition:
+            box-shadow .4s ease,
+            border-color .4s ease,
+            transform .4s ease;
+        }
+
+        .gallery-main:hover {
+          box-shadow: 0 18px 45px rgba(0,0,0,.085);
+          border-color: #e6c7cb;
+        }
+
+        .gallery-main img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          animation: luxuryZoom .55s ease both;
+          transition: transform .65s cubic-bezier(.2,.7,.2,1);
+        }
+
+        .gallery-main:hover img { transform: scale(1.035); }
+
+        .thumbnails {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 10px;
+          margin-top: 14px;
+        }
+
+        .thumb {
+          aspect-ratio: 1;
+          padding: 0;
+          border: 2px solid #eee;
+          border-radius: 10px;
+          overflow: hidden;
+          background: #fafafa;
+          cursor: pointer;
+          transition:
+            transform .3s ease,
+            border-color .3s ease,
+            box-shadow .3s ease;
+        }
+
+        .thumb:hover {
+          transform: translateY(-4px);
+          border-color: #d8b3b8;
+          box-shadow: 0 9px 18px rgba(0,0,0,.07);
+        }
+
+        .thumb.active {
+          border-color: var(--luxury-red);
+          box-shadow: 0 0 0 3px rgba(181,31,50,.09);
+        }
+
+        .thumb img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          transition: transform .35s ease;
+        }
+
+        .thumb:hover img { transform: scale(1.06); }
+
+        .product-info {
+          animation: luxuryFadeUp .8s ease .12s both;
+        }
+
+        .category-label {
+          color: var(--luxury-red);
+          letter-spacing: 2px;
+          font-size: 12px;
+          font-weight: 800;
+          text-transform: uppercase;
+        }
+
+        .product-info h2 {
+          font-size: clamp(29px, 4vw, 42px);
+          line-height: 1.2;
+          margin: 13px 0;
+          letter-spacing: -.5px;
+        }
+
+        .price {
+          color: var(--luxury-red);
+          font-size: 33px;
+          font-weight: 900;
+          margin: 17px 0 8px;
+        }
+
+        .old-price {
+          color: #999;
+          font-size: 17px;
+          text-decoration: line-through;
+          margin-left: 10px;
+          font-weight: 500;
+        }
+
+        .discount-badge {
+          display: inline-block;
+          margin-left: 10px;
+          padding: 6px 10px;
+          background: #b51f32;
+          color: #fff;
+          border-radius: 5px;
+          font-size: 12px;
+          font-weight: 900;
+          vertical-align: middle;
+          letter-spacing: .5px;
+        }
+
+        .saving-text {
+          display: inline-block;
+          margin: 5px 0 15px;
+          padding: 7px 11px;
+          border-radius: 6px;
+          background: #fff1f1;
+          color: #a51d2e;
+          font-size: 13px;
+          font-weight: 800;
+        }
+
+        .description {
+          color: #707070;
+          line-height: 1.9;
+          margin: 22px 0;
+          white-space: pre-line;
+        }
+
+        .section-label {
+          display: block;
+          font-weight: 800;
+          margin-bottom: 12px;
+        }
+
+        .size-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+
+        .size-button {
+          min-width: 54px;
+          height: 46px;
+          padding: 0 12px;
+          border: 1px solid #ddd;
+          background: #fff;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 800;
+          transition:
+            transform .25s ease,
+            background .25s ease,
+            color .25s ease,
+            border-color .25s ease,
+            box-shadow .25s ease;
+        }
+
+        .size-button:hover {
+          transform: translateY(-3px);
+          border-color: var(--luxury-red);
+        }
+
+        .size-button.selected {
+          background: var(--luxury-red);
+          color: #fff;
+          border-color: var(--luxury-red);
+          box-shadow: 0 7px 17px rgba(181,31,50,.2);
+          transform: scale(1.055);
+        }
+
+        .guide-button {
+          border: 0;
+          background: transparent;
+          color: var(--luxury-red);
+          font-weight: 800;
+          cursor: pointer;
+          text-decoration: underline;
+          text-underline-offset: 4px;
+          padding: 0;
+          transition: color .25s ease;
+        }
+
+        .guide-button:hover { color: var(--luxury-red-dark); }
+
+        .quantity-row {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin-top: 27px;
+        }
+
+        .quantity-row button {
+          width: 40px;
+          height: 40px;
+          border: 1px solid #ddd;
+          background: #fff;
+          border-radius: 8px;
+          cursor: pointer;
+          font-size: 19px;
+          transition:
+            transform .25s ease,
+            background .25s ease,
+            border-color .25s ease;
+        }
+
+        .quantity-row button:hover {
+          transform: scale(1.08);
+          background: #fff4f2;
+          border-color: var(--luxury-red);
+        }
+
+        .quantity-row strong {
+          min-width: 25px;
+          text-align: center;
+        }
+
+        .action-button {
+          width: 100%;
+          padding: 17px;
+          margin-top: 14px;
+          border: 0;
+          border-radius: 8px;
+          cursor: pointer;
+          font-weight: 900;
+          font-size: 15px;
+          transition:
+            transform .3s ease,
+            box-shadow .3s ease,
+            background .3s ease;
+        }
+
+        .buy-button {
+          background: var(--luxury-red);
+          color: #fff;
+          box-shadow: 0 8px 20px rgba(181,31,50,.12);
+        }
+
+        .buy-button:hover:not(:disabled) {
+          background: var(--luxury-red-dark);
+          transform: translateY(-3px);
+          box-shadow: 0 13px 28px rgba(181,31,50,.22);
+        }
+
+        .cart-button {
+          background: #fff;
+          color: var(--luxury-red);
+          border: 1px solid var(--luxury-red);
+        }
+
+        .cart-button:hover:not(:disabled) {
+          background: #fff5f5;
+          transform: translateY(-3px);
+          box-shadow: 0 10px 22px rgba(181,31,50,.09);
+        }
+
+        .action-button:active:not(:disabled) { transform: scale(.98); }
+
+        .action-button:disabled {
+          opacity: .5;
+          cursor: not-allowed;
+        }
+
+        .message {
+          margin-top: 15px;
+          padding: 14px;
+          border-radius: 9px;
+          background: #fff4f2;
+          border: 1px solid #f5d9dc;
+          color: #a51d2e;
+          line-height: 1.6;
+          font-size: 14px;
+          animation: luxuryFadeUp .3s ease both;
+        }
+
+        .delivery-box {
+          margin-top: 26px;
+          padding: 21px;
+          border: 1px solid #e9e9e9;
+          background: linear-gradient(135deg, #fff, #fafafa);
+          border-radius: 12px;
+          line-height: 2;
+          color: #555;
+          transition:
+            border-color .3s ease,
+            box-shadow .3s ease;
+        }
+
+        .delivery-box:hover {
+          border-color: #e8d5d7;
+          box-shadow: 0 10px 25px rgba(0,0,0,.035);
+        }
+
+        .feature-section {
+          margin-top: 70px;
+          padding: 65px 6%;
+          background:
+            radial-gradient(
+              ellipse at 50% 0%,
+              rgba(255,244,242,.8),
+              transparent 60%
+            ),
+            #fafafa;
+          border-top: 1px solid #eee;
+          border-bottom: 1px solid #eee;
+        }
+
+        .feature-inner {
+          max-width: 1100px;
+          margin: auto;
+        }
+
+        .feature-inner h2 {
+          text-align: center;
+          font-size: clamp(25px, 4vw, 32px);
+          margin: 0 0 38px;
+        }
+
+        .feature-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 19px;
+        }
+
+        .feature-card {
+          padding: 27px;
+          background: rgba(255,255,255,.85);
+          backdrop-filter: blur(12px);
+          border: 1px solid #ededed;
+          border-radius: 14px;
+          box-shadow: 0 8px 25px rgba(0,0,0,.025);
+          transition:
+            transform .35s ease,
+            box-shadow .35s ease,
+            border-color .35s ease;
+        }
+
+        .feature-card:hover {
+          transform: translateY(-7px);
+          box-shadow: 0 17px 36px rgba(0,0,0,.07);
+          border-color: #e9cdd1;
+        }
+
+        .feature-card h3 {
+          color: var(--luxury-red);
+          margin-top: 0;
+          margin-bottom: 13px;
+          font-size: 17px;
+        }
+
+        .feature-card p {
+          color: #777;
+          line-height: 1.8;
+          white-space: pre-line;
+          margin-bottom: 0;
+        }
+
+        .trust-section {
+          max-width: 1100px;
+          margin: 70px auto;
+          padding: 0 6%;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 17px;
+          text-align: center;
+        }
+
+        .trust-card {
+          padding: 25px 15px;
+          border: 1px solid #eee;
+          border-radius: 12px;
+          background: #fff;
+          transition:
+            transform .3s ease,
+            box-shadow .3s ease,
+            border-color .3s ease;
+        }
+
+        .trust-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 13px 28px rgba(0,0,0,.05);
+          border-color: #e8d0d3;
+        }
+
+        .trust-card strong {
+          display: block;
+          margin-bottom: 9px;
+        }
+
+        .trust-card span {
+          color: #888;
+          font-size: 13px;
+        }
+
+        .campaign-footer {
+          text-align: center;
+          padding: 36px 15px;
+          background: #fafafa;
+          border-top: 1px solid #eee;
+          color: #777;
+          font-size: 13px;
+        }
+
+        .campaign-footer > strong {
+          color: #222;
+          letter-spacing: 2px;
+        }
+
+        .campaign-footer p { line-height: 1.7; }
+
+        .modal-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 100;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background: rgba(20,15,15,.58);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          animation: luxuryFade .25s ease both;
+        }
+
+        .modal {
+          width: 100%;
+          max-width: 500px;
+          padding: 30px;
+          background: rgba(255,255,255,.97);
+          border: 1px solid rgba(255,255,255,.8);
+          border-radius: 17px;
+          box-shadow: 0 25px 80px rgba(0,0,0,.22);
+          animation: luxuryPop .35s cubic-bezier(.2,.7,.2,1) both;
+        }
+
+        .modal h2 {
+          margin-top: 0;
+          padding-right: 35px;
+        }
+
+        .modal p {
+          color: #666;
+          line-height: 1.9;
+          white-space: pre-line;
+        }
+
+        .close-button {
+          float: right;
+          border: 0;
+          background: #f3f3f3;
+          border-radius: 50%;
+          width: 36px;
+          height: 36px;
+          cursor: pointer;
+          transition:
+            transform .25s ease,
+            background .25s ease;
+        }
+
+        .close-button:hover {
+          transform: rotate(90deg);
+          background: #ffe8eb;
+        }
+
+        .zoom-image {
+          max-width: 95vw;
+          max-height: 90vh;
+          object-fit: contain;
+          background: #fff;
+          border-radius: 13px;
+          animation: luxuryZoom .35s ease both;
+          box-shadow: 0 20px 70px rgba(0,0,0,.2);
+        }
+
+        .mobile-buy { display: none; }
+
+        @media (max-width: 760px) {
+          .campaign-header { padding: 15px 5%; }
+          .brand-logo { font-size: 17px; }
+          .hero { padding: 58px 6% 52px; }
+
+          .hero h1 {
+            font-size: clamp(30px, 9vw, 43px);
+          }
+
+          .hero p { font-size: 14px; }
+          .main-content { padding: 38px 5%; }
+
+          .product-grid {
+            grid-template-columns: 1fr;
+            gap: 33px;
+          }
+
+          .product-info h2 { font-size: 31px; }
+          .price { font-size: 29px; }
+
+          .feature-section {
+            margin-top: 45px;
+            padding: 48px 5%;
+          }
+
+          .feature-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+          }
+
+          .feature-card { padding: 23px; }
+
+          .trust-section {
+            grid-template-columns: 1fr;
+            margin: 45px auto;
+            gap: 12px;
+          }
+
+          .thumbnails { gap: 7px; }
+
+          .mobile-buy {
+            display: block;
+            position: fixed;
+            z-index: 30;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 15px calc(12px + env(safe-area-inset-bottom));
+            background: rgba(255,255,255,.96);
+            border-top: 1px solid #eee;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 -7px 25px rgba(0,0,0,.045);
+            animation: luxuryFadeUp .45s ease both;
+          }
+
+          .mobile-buy button {
+            width: 100%;
+            padding: 16px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--luxury-red);
+            color: white;
+            font-weight: 900;
+            font-size: 15px;
+            box-shadow: 0 7px 18px rgba(181,31,50,.17);
+            transition:
+              transform .25s ease,
+              background .25s ease;
+          }
+
+          .mobile-buy button:active:not(:disabled) {
+            transform: scale(.98);
+          }
+
+          .mobile-buy button:disabled { opacity: .5; }
+          .campaign-footer { padding-bottom: 105px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+
+          *,
+          *::before,
+          *::after {
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
+          }
+
+          .reveal {
+            opacity: 1;
+            transform: none;
+          }
+        }
+      `}</style>
+
+      {/* HEADER */}
+
+      <header className="campaign-header">
+        <Link href="/" className="brand-logo">
+          STYLETECH BD
+        </Link>
+
+        <Link href="/track-order" className="header-link">
+          অর্ডার ট্র্যাক করুন
+        </Link>
+      </header>
+
+      {/* HERO SECTION */}
+
+      <section className="hero">
+        <div className="eyebrow">
+          STYLETECH BD · PREMIUM COLLECTION
+        </div>
+
+        <h1>{heroTitle}</h1>
+
+        <p>{heroSubtitle}</p>
+
+        <a href="#order" className="hero-button">
+          {buttonText}
+        </a>
+      </section>
+
+      {/* PRODUCT SECTION */}
+
+      <section className="main-content" id="order">
+        <div className="product-grid">
+          {/* PRODUCT GALLERY */}
+
+          <div className="reveal">
+            {selectedImage ? (
+              <div
+                className="gallery-main"
+                onClick={() => setShowZoom(true)}
+              >
+                <img
+                  key={selectedImage}
+                  src={selectedImage}
+                  alt={product.name}
+                />
+              </div>
+            ) : (
+              <div className="gallery-main" />
+            )}
+
+            <div className="thumbnails">
+              {images.slice(0, 5).map((image, index) => (
+                <button
+                  type="button"
+                  key={`${image}-${index}`}
+                  className={`thumb ${
+                    activeImage === index ? 'active' : ''
+                  }`}
+                  onClick={() => setActiveImage(index)}
+                  aria-label={`ছবি ${index + 1}`}
+                >
+                  <img
+                    src={image}
+                    alt={`${product.name} ${index + 1}`}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* PRODUCT DETAILS */}
+
+          <div className="product-info">
+            <div className="category-label">
+              {product.categoryName}
+            </div>
+
+            <h2>{product.name}</h2>
+
+            {/* DISCOUNT PRICE */}
+
+            <div className="price">
+              {money(product.price)}
+
+              {hasDiscount && (
+                <>
+                  <span className="old-price">
+                    {money(product.compareAtPrice!)}
+                  </span>
+
+                  <span className="discount-badge">
+                    {discountPercent}% OFF
+                  </span>
+                </>
+              )}
+            </div>
+
+            {hasDiscount && (
+              <div className="saving-text">
+                🎉 আপনি সাশ্রয় করছেন {money(discountAmount)}
+              </div>
+            )}
+
+            <p className="description">
+              {product.description || heroSubtitle}
+            </p>
+
+            {product.stock > 0 ? (
+              <p style={{ color: '#16844a', fontWeight: 800 }}>
+                ✓ স্টকে আছে
+              </p>
+            ) : (
+              <p style={{ color: '#b51f32', fontWeight: 800 }}>
+                বর্তমানে স্টকে নেই
+              </p>
+            )}
+
+            {/* SIZE SELECTION */}
+
+            {product.sizes.length > 0 && (
+              <div style={{ marginTop: 25 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    marginBottom: 12,
+                  }}
+                >
+                  <span className="section-label">
+                    আপনার সাইজ নির্বাচন করুন
+                  </span>
+
+                  <button
+                    type="button"
+                    className="guide-button"
+                    onClick={() => setShowSizeGuide(true)}
+                  >
+                    Size Guide
+                  </button>
+                </div>
+
+                <div className="size-list">
+                  {product.sizes.map((size) => (
+                    <button
+                      type="button"
+                      key={size}
+                      className={`size-button ${
+                        selectedSize === size ? 'selected' : ''
+                      }`}
+                      onClick={() => setSelectedSize(size)}
+                      aria-pressed={selectedSize === size}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* QUANTITY */}
+
+            <div className="quantity-row">
+              <span className="section-label">পরিমাণ:</span>
+
+              <button
+                type="button"
+                aria-label="পরিমাণ কমান"
+                onClick={() =>
+                  setQuantity((value) => Math.max(1, value - 1))
+                }
+              >
+                −
+              </button>
+
+              <strong>{quantity}</strong>
+
+              <button
+                type="button"
+                aria-label="পরিমাণ বাড়ান"
+                onClick={() =>
+                  setQuantity((value) =>
+                    Math.min(product.stock, value + 1)
+                  )
+                }
+              >
+                +
+              </button>
+            </div>
+
+            {/* BUY NOW */}
+
+            <button
+              type="button"
+              className="action-button buy-button"
+              disabled={product.stock <= 0}
+              onClick={() => addToCart(true)}
+            >
+              {buttonText}
+            </button>
+
+            {/* ADD TO CART */}
+
+            <button
+              type="button"
+              className="action-button cart-button"
+              disabled={product.stock <= 0}
+              onClick={() => addToCart(false)}
+            >
+              Cart-এ যোগ করুন
+            </button>
+
+            {message && (
+              <div className="message" role="status">
+                {message}
+              </div>
+            )}
+
+            {/* DELIVERY */}
+
+            <div className="delivery-box">
+              <strong>🚚 ডেলিভারি চার্জ</strong>
+              <br />
+              ঢাকা শহরের ভিতরে: ৳70
+              <br />
+              ঢাকার বাইরে: ৳120
+              <br />
+              <strong>💳 Cash on Delivery সুবিধা</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PRODUCT FEATURES */}
+
+      <section className="feature-section">
+        <div className="feature-inner">
+          <h2 className="reveal">প্রোডাক্টের বিস্তারিত</h2>
+
+          <div className="feature-grid">
+            <div className="feature-card reveal">
+              <h3>Material</h3>
+              <p>
+                {productDetails.material ||
+                  'প্রিমিয়াম কোয়ালিটির উপকরণ।'}
+              </p>
+            </div>
+
+            <div className="feature-card reveal reveal-delay-1">
+              <h3>Design</h3>
+              <p>
+                {productDetails.design ||
+                  'আধুনিক ও আকর্ষণীয় ডিজাইন।'}
+              </p>
+            </div>
+
+            <div className="feature-card reveal reveal-delay-2">
+              <h3>Comfort</h3>
+              <p>
+                {productDetails.comfort ||
+                  'প্রতিদিনের ব্যবহারে আরামদায়ক।'}
+              </p>
+            </div>
+
+            <div className="feature-card reveal">
+              <h3>Sole</h3>
+              <p>
+                {productDetails.sole || 'টেকসই সোল।'}
+              </p>
+            </div>
+
+            <div className="feature-card reveal reveal-delay-1">
+              <h3>Quality</h3>
+              <p>
+                {productDetails.quality ||
+                  'যত্নসহকারে নির্বাচিত পণ্য।'}
+              </p>
+            </div>
+
+            <div className="feature-card reveal reveal-delay-2">
+              <h3>StyleTech Promise</h3>
+              <p>
+                অর্ডারের আগে প্রয়োজনীয় তথ্য যাচাই করে নিন।
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* TRUST SECTION */}
+
+      <section className="trust-section">
+        <div className="trust-card reveal">
+          <strong>🚚 ডেলিভারি সুবিধা</strong>
+          <span>সারা বাংলাদেশে ডেলিভারি</span>
+        </div>
+
+        <div className="trust-card reveal reveal-delay-1">
+          <strong>💳 Cash on Delivery</strong>
+          <span>পণ্য হাতে পেয়ে মূল্য পরিশোধ</span>
+        </div>
+
+        <div className="trust-card reveal reveal-delay-2">
+          <strong>☎ Customer Support</strong>
+          <span>প্রয়োজনে আমাদের সঙ্গে যোগাযোগ করুন</span>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+
+      <footer className="campaign-footer">
+        <strong>STYLETECH BD</strong>
+
+        <p>Premium Style. Everyday Comfort.</p>
+
+        <p>© 2026 StyleTech BD. All rights reserved.</p>
+
+        <Link href="/" className="header-link">
+          মূল ওয়েবসাইটে ফিরে যান
+        </Link>
+      </footer>
+
+      {/* SIZE GUIDE MODAL */}
+
+      {product.sizes.length > 0 && showSizeGuide && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setShowSizeGuide(false)}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="size-guide-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="close-button"
+              aria-label="বন্ধ করুন"
+              onClick={() => setShowSizeGuide(false)}
+            >
+              ✕
+            </button>
+
+            <h2 id="size-guide-title">
+              {sizeGuide.title || 'Size Guide'}
+            </h2>
+
+            <p>
+              {sizeGuide.description ||
+                'আপনার পায়ের সঠিক মাপ অনুযায়ী উপলব্ধ সাইজ নির্বাচন করুন। সাইজ নিয়ে নিশ্চিত না হলে অর্ডারের আগে আমাদের সঙ্গে যোগাযোগ করুন।'}
+            </p>
+
+            <strong>উপলব্ধ সাইজ:</strong>
+
+            <p>{product.sizes.join('  ·  ')}</p>
+          </div>
+        </div>
+      )}
+
+      {/* IMAGE ZOOM MODAL */}
+
+      {showZoom && selectedImage && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setShowZoom(false)}
+        >
+          <img
+            className="zoom-image"
+            src={selectedImage}
+            alt={product.name}
+          />
+        </div>
+      )}
+
+      {/* MOBILE STICKY BUY BUTTON */}
+
+      <div className="mobile-buy">
+        <button
+          type="button"
+          disabled={product.stock <= 0}
+          onClick={() => addToCart(true)}
+        >
+          {buttonText} · {money(product.price)}
+          {hasDiscount && ` · ${discountPercent}% OFF`}
+        </button>
+      </div>
+    </main>
+  );
+}
