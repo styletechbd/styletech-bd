@@ -27,10 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const websiteName = brand?.name || 'StyleTech BD';
 
   return {
-    title: `${websiteName} | Premium Store`,
-    description:
-      brand?.tagline ||
-      'A premium multi-brand shopping experience.',
+    title: 'StyleTech BD | Premium Shoes, Fashion & Accessories in Bangladesh',
+    description: 'StyleTech BD offers premium shoes, fashion, bags and accessories in Bangladesh. Discover quality products at great prices with Cash on Delivery.',
     icons: brand?.faviconUrl
       ? {
           icon: brand.faviconUrl,
