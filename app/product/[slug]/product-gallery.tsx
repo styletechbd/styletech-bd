@@ -475,6 +475,7 @@ export function ProductPurchasePanel({
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState('');
+  const [actionLoading, setActionLoading] = useState<'cart' | 'checkout' | null>(null);
 
   const hasDiscount =
     compareAtPrice !== null &&
@@ -485,7 +486,9 @@ export function ProductPurchasePanel({
     ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
     : 0;
 
-  function addProduct(goToCheckout: boolean) {
+  async function addProduct(goToCheckout: boolean) {
+    if (actionLoading) return;
+
     setMessage('');
 
     if (stock < 1) {
@@ -503,7 +506,11 @@ export function ProductPurchasePanel({
       return;
     }
 
+    setActionLoading(goToCheckout ? 'checkout' : 'cart');
+
     try {
+      await new Promise((resolve) => window.setTimeout(resolve, 150));
+
       const saved = JSON.parse(
         localStorage.getItem('styletech-cart') || '[]'
       );
@@ -523,6 +530,7 @@ export function ProductPurchasePanel({
 
         if (newQuantity > stock) {
           setMessage(`Only ${stock} items are available.`);
+          setActionLoading(null);
           return;
         }
 
@@ -558,9 +566,11 @@ export function ProductPurchasePanel({
         router.push('/checkout');
       } else {
         setMessage('✓ Successfully added to your cart!');
+        setActionLoading(null);
       }
     } catch {
       setMessage('Unable to update cart. Please try again.');
+      setActionLoading(null);
     }
   }
 
@@ -734,8 +744,8 @@ export function ProductPurchasePanel({
             alignItems: 'center',
             gap: 18,
             border: '1px solid #e5e5e5',
-background: lightGlass,
-backdropFilter: 'blur(10px)',
+            background: lightGlass,
+            backdropFilter: 'blur(10px)',
             padding: '5px 12px',
             borderRadius: 5,
           }}
@@ -788,7 +798,7 @@ backdropFilter: 'blur(10px)',
         <button
           type="button"
           onClick={() => addProduct(false)}
-          disabled={stock < 1}
+          disabled={stock < 1 || actionLoading !== null}
           style={{
             minWidth: 0,
             padding: '15px 5px',
@@ -798,17 +808,24 @@ backdropFilter: 'blur(10px)',
             borderRadius: 5,
             fontWeight: 800,
             fontSize: 11,
-            cursor: stock > 0 ? 'pointer' : 'not-allowed',
-            opacity: stock > 0 ? 1 : 0.5,
+            cursor: stock > 0 && actionLoading === null ? 'pointer' : 'not-allowed',
+            opacity: stock > 0 && actionLoading === null ? 1 : 0.5,
           }}
         >
-          ADD TO CART
+          {actionLoading === 'cart' ? (
+            <span className="purchase-loading">
+              <span className="purchase-spinner" />
+              ADDING...
+            </span>
+          ) : (
+            'ADD TO CART'
+          )}
         </button>
 
         <button
           type="button"
           onClick={() => addProduct(true)}
-          disabled={stock < 1}
+          disabled={stock < 1 || actionLoading !== null}
           style={{
             minWidth: 0,
             padding: '15px 5px',
@@ -818,13 +835,45 @@ backdropFilter: 'blur(10px)',
             borderRadius: 5,
             fontWeight: 800,
             fontSize: 11,
-            cursor: stock > 0 ? 'pointer' : 'not-allowed',
-            opacity: stock > 0 ? 1 : 0.5,
+            cursor: stock > 0 && actionLoading === null ? 'pointer' : 'not-allowed',
+            opacity: stock > 0 && actionLoading === null ? 1 : 0.5,
           }}
         >
-          BUY NOW ↗
+          {actionLoading === 'checkout' ? (
+            <span className="purchase-loading">
+              <span className="purchase-spinner" />
+              PROCESSING...
+            </span>
+          ) : (
+            'BUY NOW ↗'
+          )}
         </button>
       </div>
+
+      <style jsx>{`
+        .purchase-loading {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+        }
+
+        .purchase-spinner {
+          width: 12px;
+          height: 12px;
+          border: 2px solid currentColor;
+          border-right-color: transparent;
+          border-radius: 50%;
+          display: inline-block;
+          animation: purchaseSpin 0.7s linear infinite;
+        }
+
+        @keyframes purchaseSpin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      `}</style>
 
       {message && (
         <p

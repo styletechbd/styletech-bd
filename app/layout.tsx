@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import Script from 'next/script';
-
+import CustomerProgress from './customer-progress';
 import { prisma } from '@/lib/prisma';
 import './globals.css';
 
@@ -79,7 +79,7 @@ export default async function RootLayout({
             `,
           }}
         />
-
+        <CustomerProgress />
         {children}
 
         <noscript>
