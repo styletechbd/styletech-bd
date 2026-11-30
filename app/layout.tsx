@@ -36,6 +36,10 @@ export async function generateMetadata(): Promise<Metadata> {
           icon: brand.faviconUrl,
         }
       : undefined,
+
+    verification: {
+      google: 'ONR8ueduNwuEKt0RZKYabuVN4KLHmA2wcDVKSYUYyFE',
+    },
   };
 }
 
