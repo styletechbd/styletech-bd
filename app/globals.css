@@ -1740,11 +1740,10 @@ footer > div[style] a {
     font-size: 13px;
   }
 
-  .promo-hero-image {
-    width: 100%;
-    opacity: 0.48;
-  }
-
+ .promo-hero-image {
+  width: 100%;
+  opacity: 1;
+}
   .promo-hero-overlay {
     background: linear-gradient(
       90deg,
@@ -1845,4 +1844,64 @@ footer > div[style] a {
   #categories .category strong {
     font-size: 18px;
   }
+}
+
+/* =========================================
+   STYLETECH BD - LIGHT PASTEL COLOR THEME
+   Color changes only
+========================================= */
+
+:root {
+  --bg: #FFFFFF;
+  --panel: #F7F8F5;
+  --gold: #7A9B87;
+  --ivory: #252525;
+  --muted: #777777;
+}
+
+/* Main background and text */
+body {
+  background: #FFFFFF !important;
+  color: #252525 !important;
+}
+
+/* Product sections */
+.products-section {
+  background: #F7F8F5 !important;
+}
+
+/* Product image background */
+.product-image {
+  background: #FFFFFF !important;
+}
+
+/* Product name and price */
+.product-meta h3 {
+  color: #252525 !important;
+}
+
+.product-meta p,
+.product-meta > a {
+  color: #7A9B87 !important;
+}
+
+/* Discount and product labels */
+.product-image > span {
+  color: #526F5D !important;
+}
+
+/* Product category cards */
+.category {
+  background: #EAF2ED !important;
+  border-color: #DCE8DF !important;
+  color: #252525 !important;
+}
+
+.category strong {
+  color: #252525 !important;
+}
+
+/* Product hover */
+.product:hover .product-meta h3 {
+  color: #526F5D !important;
 }

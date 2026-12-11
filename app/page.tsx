@@ -31,7 +31,6 @@ export default async function Home() {
           category: true,
         },
         orderBy: { createdAt: 'desc' },
-        take: 20,
       })
     : [];
 
@@ -193,6 +192,116 @@ export default async function Home() {
     }
   }
 
+  // Reusable Product Card
+  const renderProductCard = (
+    product: (typeof products)[number]
+  ) => {
+    const hasDiscount =
+      product.compareAtPrice !== null &&
+      product.compareAtPrice > product.price;
+
+    const discountPercent = hasDiscount
+      ? Math.round(
+          ((product.compareAtPrice! - product.price) /
+            product.compareAtPrice!) *
+            100
+        )
+      : 0;
+
+    return (
+      <article className="product" key={product.id}>
+        <div className="product-image">
+          <span>
+            {product.category?.name || 'STYLETECH BD'}
+          </span>
+
+          {hasDiscount && (
+            <span
+              style={{
+                position: 'absolute',
+                top: '48px',
+                left: '12px',
+                zIndex: 2,
+                background: '#b89152',
+                color: '#fff',
+                padding: '6px 10px',
+                fontSize: '11px',
+                fontWeight: 700,
+                letterSpacing: '1px',
+              }}
+            >
+              {discountPercent}% OFF
+            </span>
+          )}
+
+          <Link href={`/product/${product.slug}`}>
+            {product.imageUrl ? (
+              <img
+                src={product.imageUrl}
+                alt={product.name}
+                className="real-product-image"
+              />
+            ) : (
+              <div className="product-shape">✦</div>
+            )}
+          </Link>
+
+          <button
+            aria-label="Add to wishlist"
+            type="button"
+          >
+            ♡
+          </button>
+        </div>
+
+        <div className="product-meta">
+          <div>
+            <Link href={`/product/${product.slug}`}>
+              <h3>{product.name}</h3>
+            </Link>
+
+            <p
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '8px',
+              }}
+            >
+              <strong style={{ fontWeight: 600 }}>
+                {formatPrice(product.price)}
+              </strong>
+
+              {hasDiscount && (
+                <del
+                  style={{
+                    color: '#888',
+                    fontSize: '13px',
+                    fontWeight: 400,
+                  }}
+                >
+                  {formatPrice(product.compareAtPrice!)}
+                </del>
+              )}
+            </p>
+          </div>
+
+          <Link
+            href={`/product/${product.slug}`}
+            aria-label={`View ${product.name}`}
+          >
+            ↗
+          </Link>
+        </div>
+      </article>
+    );
+  };
+
+  // Products without a category are shown separately.
+  const uncategorizedProducts = products.filter(
+    (product) => !product.category
+  );
+
   return (
     <main>
       {/* Announcement */}
@@ -249,128 +358,76 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Products */}
+      {/* Category Wise Products */}
       <section className="section products-section" id="shop">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">THE CURRENT FAVOURITES</p>
-            <h2>SELECTED PIECES</h2>
+        {categories.map((category) => {
+          const categoryProducts = products.filter(
+            (product) => product.category?.id === category.id
+          );
+
+          if (categoryProducts.length === 0) {
+            return null;
+          }
+
+          return (
+            <div
+              key={category.id}
+              className="category-product-section"
+            >
+              <div className="section-head">
+                <div>
+                  <p className="eyebrow">
+                    EXPLORE OUR COLLECTION
+                  </p>
+                  <h2>{category.name}</h2>
+                </div>
+
+                <Link
+                  href={`/category/${category.slug}`}
+                  className="text-link"
+                >
+                  VIEW ALL ↗
+                </Link>
+              </div>
+
+              <div className="products">
+                {categoryProducts
+                  .slice(0, 8)
+                  .map(renderProductCard)}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Products without a Category */}
+        {uncategorizedProducts.length > 0 && (
+          <div className="category-product-section">
+            <div className="section-head">
+              <div>
+                <p className="eyebrow">
+                  DISCOVER MORE
+                </p>
+                <h2>MORE TO EXPLORE</h2>
+              </div>
+
+              <Link href="#shop" className="text-link">
+                SHOP ALL ↗
+              </Link>
+            </div>
+
+            <div className="products">
+              {uncategorizedProducts
+                .slice(0, 8)
+                .map(renderProductCard)}
+            </div>
           </div>
+        )}
 
-          <Link href="#shop" className="text-link">
-            SHOP ALL ↗
-          </Link>
-        </div>
-
-        <div className="products">
-          {products.slice(0, 8).map((product) => {
-            const hasDiscount =
-              product.compareAtPrice !== null &&
-              product.compareAtPrice > product.price;
-
-            const discountPercent = hasDiscount
-              ? Math.round(
-                  ((product.compareAtPrice! - product.price) /
-                    product.compareAtPrice!) *
-                    100
-                )
-              : 0;
-
-            return (
-              <article className="product" key={product.id}>
-                <div className="product-image">
-                  <span>
-                    {product.category?.name || 'STYLETECH BD'}
-                  </span>
-
-                  {hasDiscount && (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: '48px',
-                        left: '12px',
-                        zIndex: 2,
-                        background: '#b89152',
-                        color: '#fff',
-                        padding: '6px 10px',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        letterSpacing: '1px',
-                      }}
-                    >
-                      {discountPercent}% OFF
-                    </span>
-                  )}
-
-                  <Link href={`/product/${product.slug}`}>
-                    {product.imageUrl ? (
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="real-product-image"
-                      />
-                    ) : (
-                      <div className="product-shape">✦</div>
-                    )}
-                  </Link>
-
-                  <button
-                    aria-label="Add to wishlist"
-                    type="button"
-                  >
-                    ♡
-                  </button>
-                </div>
-
-                <div className="product-meta">
-                  <div>
-                    <Link href={`/product/${product.slug}`}>
-                      <h3>{product.name}</h3>
-                    </Link>
-
-                    <p
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: '8px',
-                      }}
-                    >
-                      <strong style={{ fontWeight: 600 }}>
-                        {formatPrice(product.price)}
-                      </strong>
-
-                      {hasDiscount && (
-                        <del
-                          style={{
-                            color: '#888',
-                            fontSize: '13px',
-                            fontWeight: 400,
-                          }}
-                        >
-                          {formatPrice(product.compareAtPrice!)}
-                        </del>
-                      )}
-                    </p>
-                  </div>
-
-                  <Link
-                    href={`/product/${product.slug}`}
-                    aria-label={`View ${product.name}`}
-                  >
-                    ↗
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-
-          {products.length === 0 && (
-            <p>
-              No products available yet. Add products from Admin Panel.
-            </p>
-          )}
-        </div>
+        {products.length === 0 && (
+          <p>
+            No products available yet. Add products from Admin Panel.
+          </p>
+        )}
       </section>
 
       {/* Compact Customer Reviews & Testimonials */}
