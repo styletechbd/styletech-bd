@@ -99,7 +99,7 @@ export default async function Home() {
       })
     : [];
 
-  const brandName = brand?.name || 'StyleTech BD';
+  const brandName = 'NORASHA';
   const logoUrl = brand?.logoUrl;
 
   const announcement =
@@ -477,7 +477,7 @@ export default async function Home() {
                   margin: 0,
                 }}
               >
-                Real feedback from StyleTech BD customers.
+                Real feedback from NORASHA customers.
               </p>
             </div>
 
@@ -658,7 +658,7 @@ export default async function Home() {
                 letterSpacing: '1px',
               }}
             >
-              THANK YOU FOR CHOOSING STYLETECH BD
+              THANK YOU FOR CHOOSING NORASHA
             </p>
           </div>
         </section>
@@ -682,11 +682,11 @@ export default async function Home() {
         </p>
 
         <Link className="button button-light" href="#shop">
-          DISCOVER STYLETECH ↗
+          DISCOVER NORASHA ↗
         </Link>
       </section>
 
-      {/* Footer */}
+      <a className="norasha-whatsapp" href="https://wa.me/8801601748748" target="_blank" rel="noreferrer" aria-label="Chat with NORASHA on WhatsApp">WhatsApp <span aria-hidden="true">↗</span></a>\n\n      {/* Footer */}
       <footer id="contact">
         <Link
           className="logo"
@@ -725,7 +725,7 @@ export default async function Home() {
               margin: '18px 0',
             }}
           >
-            {brand.contactPhone && (
+            {(brand.contactPhone || '01601748748') && (
               <p>
                 Phone:{' '}
                 <a href={`tel:${brand.contactPhone}`}>
@@ -734,7 +734,7 @@ export default async function Home() {
               </p>
             )}
 
-            {brand.contactEmail && (
+            {(brand.contactEmail || 'norashalife2025@gmail.com') && (
               <p>
                 Email:{' '}
                 <a href={`mailto:${brand.contactEmail}`}>
