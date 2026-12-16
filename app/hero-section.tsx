@@ -38,7 +38,7 @@ const getTypeLabel = (type: string) => {
     case 'SPECIAL_OFFER':
       return 'SPECIAL OFFER';
     default:
-      return 'STYLETECH BD';
+      return 'NORASHA';
   }
 };
 
