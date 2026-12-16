@@ -192,6 +192,24 @@ export default async function Home() {
     }
   }
 
+  // Keep a polished homepage hero available even before campaign slides are configured.
+  if (heroSlides.length === 0) {
+    heroSlides = products.slice(0, 3).map((product) => ({
+      id: `featured-${product.id}`,
+      type: 'NEW_ARRIVALS',
+      title: 'Discover Your Everyday Style',
+      subtitle: product.name,
+      description: 'Explore thoughtfully selected shoes, fashion, ornaments and skincare at NORASHA.',
+      imageUrl: product.imageUrl,
+      buttonText: 'SHOP NOW',
+      buttonLink: `/product/${product.slug}`,
+      productName: product.name,
+      productPrice: product.price,
+      originalPrice: product.compareAtPrice,
+      productSlug: product.slug,
+    }));
+  }
+
   // Reusable Product Card
   const renderProductCard = (
     product: (typeof products)[number]
@@ -316,7 +334,7 @@ export default async function Home() {
       />
 
       {/* Dynamic Promotional Hero */}
-      {brand?.heroEnabled && heroSlides.length > 0 && (
+      {heroSlides.length > 0 && (
         <HeroSection
           slides={heroSlides}
           mode={brand.heroMode}
