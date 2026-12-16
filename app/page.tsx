@@ -337,10 +337,10 @@ export default async function Home() {
       {heroSlides.length > 0 && (
         <HeroSection
           slides={heroSlides}
-          mode={brand.heroMode}
-          autoplay={brand.heroAutoplay}
-          interval={brand.heroInterval}
-          animation={brand.heroAnimation}
+          mode={brand?.heroMode ?? 'MANUAL'}
+          autoplay={brand?.heroAutoplay ?? true}
+          interval={brand?.heroInterval ?? 5000}
+          animation={brand?.heroAnimation ?? 'PREMIUM'}
         />
       )}
 
