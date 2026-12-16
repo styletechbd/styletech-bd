@@ -686,7 +686,9 @@ export default async function Home() {
         </Link>
       </section>
 
-      <a className="norasha-whatsapp" href="https://wa.me/8801601748748" target="_blank" rel="noreferrer" aria-label="Chat with NORASHA on WhatsApp">WhatsApp <span aria-hidden="true">↗</span></a>\n\n      {/* Footer */}
+      <a className="norasha-whatsapp" href="https://wa.me/8801601748748" target="_blank" rel="noreferrer" aria-label="Chat with NORASHA on WhatsApp">WhatsApp <span aria-hidden="true">↗</span></a>
+
+      {/* Footer */}
       <footer id="contact">
         <Link
           className="logo"
@@ -714,42 +716,30 @@ export default async function Home() {
 
         <p>{footerText}</p>
 
-        {(brand?.contactPhone ||
-          brand?.contactEmail ||
-          brand?.contactAddress) && (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              margin: '18px 0',
-            }}
-          >
-            {(brand.contactPhone || '01601748748') && (
-              <p>
-                Phone:{' '}
-                <a href={`tel:${brand.contactPhone}`}>
-                  {brand.contactPhone}
-                </a>
-              </p>
-            )}
-
-            {(brand.contactEmail || 'norashalife2025@gmail.com') && (
-              <p>
-                Email:{' '}
-                <a href={`mailto:${brand.contactEmail}`}>
-                  {brand.contactEmail}
-                </a>
-              </p>
-            )}
-
-            {brand.contactAddress && (
-              <p>
-                Address: {brand.contactAddress}
-              </p>
-            )}
-          </div>
-        )}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            margin: '18px 0',
+          }}
+        >
+          <p>
+            Phone:{' '}
+            <a href={`tel:${brand?.contactPhone || '01601748748'}`}>
+              {brand?.contactPhone || '01601748748'}
+            </a>
+          </p>
+          <p>
+            Email:{' '}
+            <a href={`mailto:${brand?.contactEmail || 'norashalife2025@gmail.com'}`}>
+              {brand?.contactEmail || 'norashalife2025@gmail.com'}
+            </a>
+          </p>
+          {brand?.contactAddress && (
+            <p>Address: {brand.contactAddress}</p>
+          )}
+        </div>
 
         <div>
           <Link href="#shop">SHOP</Link>
