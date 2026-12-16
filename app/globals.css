@@ -2347,3 +2347,146 @@ footer .logo {
   .header .logo { font-size: 25px !important; }
   footer .logo { font-size: 27px !important; }
 }
+
+
+/* NORASHA editorial split hero — reference-inspired desktop and mobile layouts */
+.norasha-hero {
+  padding: 36px 5.2% 54px;
+  background: #fbf7f1;
+  color: #30282a;
+}
+.norasha-hero-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  align-items: center;
+  gap: clamp(34px, 5vw, 78px);
+}
+.norasha-hero-copy { min-width: 0; padding: 18px 0; }
+.norasha-hero-eyebrow {
+  margin: 0 0 17px;
+  color: #85001f;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+}
+.norasha-hero-brand {
+  margin: 0 0 12px;
+  color: #85001f;
+  font-size: clamp(48px, 6vw, 82px);
+  line-height: .98;
+  font-weight: 900;
+  letter-spacing: -3px;
+}
+.norasha-hero-copy h1 {
+  margin: 0;
+  color: #33282b;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(27px, 3.1vw, 43px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -.7px;
+}
+.norasha-hero-copy h2 {
+  margin: 12px 0 0;
+  color: #85001f;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(20px, 2.1vw, 29px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.norasha-hero-description {
+  max-width: 480px;
+  margin: 17px 0 0;
+  color: #6d6264;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.norasha-hero-visual {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1.08 / 1;
+  overflow: hidden;
+  border-radius: 25px;
+  background: #f1e8e6;
+  box-shadow: 0 18px 50px rgba(70, 30, 40, .10);
+}
+.norasha-hero-visual > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.norasha-hero-image-placeholder {
+  width: 100%; height: 100%; display: grid; place-items: center;
+  color: #85001f; font-size: clamp(30px, 5vw, 58px); font-weight: 900;
+  letter-spacing: 4px; background: linear-gradient(135deg,#fff,#f0dfe3);
+}
+.norasha-hero-dots {
+  position: absolute; left: 0; right: 0; bottom: 17px;
+  display: flex; justify-content: center; align-items: center; gap: 9px;
+}
+.norasha-hero-dots button {
+  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 20px;
+  background: rgba(255,255,255,.7); cursor: pointer;
+}
+.norasha-hero-dots button.active { width: 25px; background: #fff; }
+.norasha-hero-price {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px;
+}
+.norasha-hero-price strong { color: #85001f; font-size: 23px; }
+.norasha-hero-price del { color: #8a8082; font-size: 15px; }
+.norasha-hero-price span {
+  padding: 6px 10px; border-radius: 30px; background: #85001f; color: #fff;
+  font-size: 11px; font-weight: 800;
+}
+.norasha-hero-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 27px;
+}
+.norasha-hero-shop-button, .norasha-hero-whatsapp-button {
+  min-height: 54px; display: inline-flex; justify-content: center; align-items: center;
+  gap: 12px; padding: 0 27px; border-radius: 999px; text-decoration: none;
+  font-size: 15px; font-weight: 800; transition: transform .2s ease, box-shadow .2s ease;
+}
+.norasha-hero-shop-button {
+  background: #85001f; color: #fff !important; box-shadow: 0 8px 20px rgba(133,0,31,.16);
+}
+.norasha-hero-whatsapp-button {
+  background: #159b68; color: #fff !important; box-shadow: 0 8px 20px rgba(21,155,104,.14);
+}
+.norasha-hero-shop-button:hover, .norasha-hero-whatsapp-button:hover {
+  transform: translateY(-3px); box-shadow: 0 12px 25px rgba(70,30,40,.17);
+}
+.norasha-hero-trust {
+  margin: 23px 0 0; color: #8a777b; font-size: 11px; font-weight: 700;
+  letter-spacing: 1.25px; text-transform: uppercase;
+}
+.norasha-hero-counter {
+  display: flex; align-items: center; gap: 10px; margin-top: 18px;
+  color: #85001f; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+}
+.norasha-hero-counter i { width: 42px; height: 1px; background: #c99da7; }
+
+@media (max-width: 760px) {
+  .norasha-hero { padding: 18px 4.5% 32px; }
+  .norasha-hero-inner { display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
+  .norasha-hero-visual { order: 0; width: 100%; aspect-ratio: 1.22 / 1; border-radius: 19px; }
+  .norasha-hero-copy { order: 1; padding: 0 1px 4px; }
+  .norasha-hero-eyebrow { margin-bottom: 9px; font-size: 10px; letter-spacing: 2px; }
+  .norasha-hero-brand { margin-bottom: 7px; font-size: clamp(39px, 11vw, 58px); letter-spacing: -2px; }
+  .norasha-hero-copy h1 { font-size: clamp(23px, 6.5vw, 31px); line-height: 1.12; }
+  .norasha-hero-copy h2 { margin-top: 8px; font-size: clamp(18px, 5vw, 23px); }
+  .norasha-hero-description { margin-top: 10px; font-size: 13px; line-height: 1.55; }
+  .norasha-hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .norasha-hero-shop-button, .norasha-hero-whatsapp-button {
+    min-height: 48px; padding: 0 10px; gap: 7px; font-size: 12px; white-space: nowrap;
+  }
+  .norasha-hero-trust { margin-top: 15px; font-size: 9px; line-height: 1.5; letter-spacing: .8px; }
+  .norasha-hero-counter { margin-top: 12px; }
+}
+@media (max-width: 360px) {
+  .norasha-hero-actions { grid-template-columns: 1fr; }
+}
