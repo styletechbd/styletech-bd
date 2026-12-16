@@ -99,7 +99,7 @@ export default async function Home() {
       })
     : [];
 
-  const brandName = brand?.name || 'StyleTech BD';
+  const brandName = 'NORASHA';
   const logoUrl = brand?.logoUrl;
 
   const announcement =
@@ -190,6 +190,24 @@ export default async function Home() {
       // Manual Mode uses Admin-created Slides
       heroSlides = activeHeroSlides.map(convertAdminSlide);
     }
+  }
+
+  // Keep a polished homepage hero available even before campaign slides are configured.
+  if (heroSlides.length === 0) {
+    heroSlides = products.slice(0, 3).map((product) => ({
+      id: `featured-${product.id}`,
+      type: 'NEW_ARRIVALS',
+      title: 'Discover Your Everyday Style',
+      subtitle: product.name,
+      description: 'Explore thoughtfully selected shoes, fashion, ornaments and skincare at NORASHA.',
+      imageUrl: product.imageUrl,
+      buttonText: 'SHOP NOW',
+      buttonLink: `/product/${product.slug}`,
+      productName: product.name,
+      productPrice: product.price,
+      originalPrice: product.compareAtPrice,
+      productSlug: product.slug,
+    }));
   }
 
   // Reusable Product Card
@@ -316,13 +334,13 @@ export default async function Home() {
       />
 
       {/* Dynamic Promotional Hero */}
-      {brand?.heroEnabled && heroSlides.length > 0 && (
+      {heroSlides.length > 0 && (
         <HeroSection
           slides={heroSlides}
-          mode={brand.heroMode}
-          autoplay={brand.heroAutoplay}
-          interval={brand.heroInterval}
-          animation={brand.heroAnimation}
+          mode={brand?.heroMode ?? 'MANUAL'}
+          autoplay={brand?.heroAutoplay ?? true}
+          interval={brand?.heroInterval ?? 5000}
+          animation={brand?.heroAnimation ?? 'PREMIUM'}
         />
       )}
 
@@ -477,7 +495,7 @@ export default async function Home() {
                   margin: 0,
                 }}
               >
-                Real feedback from StyleTech BD customers.
+                Real feedback from NORASHA customers.
               </p>
             </div>
 
@@ -658,7 +676,7 @@ export default async function Home() {
                 letterSpacing: '1px',
               }}
             >
-              THANK YOU FOR CHOOSING STYLETECH BD
+              THANK YOU FOR CHOOSING NORASHA
             </p>
           </div>
         </section>
@@ -682,9 +700,11 @@ export default async function Home() {
         </p>
 
         <Link className="button button-light" href="#shop">
-          DISCOVER STYLETECH ↗
+          DISCOVER NORASHA ↗
         </Link>
       </section>
+
+      <a className="norasha-whatsapp" href="https://wa.me/8801601748748" target="_blank" rel="noreferrer" aria-label="Chat with NORASHA on WhatsApp">WhatsApp <span aria-hidden="true">↗</span></a>
 
       {/* Footer */}
       <footer id="contact">
@@ -714,42 +734,30 @@ export default async function Home() {
 
         <p>{footerText}</p>
 
-        {(brand?.contactPhone ||
-          brand?.contactEmail ||
-          brand?.contactAddress) && (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              margin: '18px 0',
-            }}
-          >
-            {brand.contactPhone && (
-              <p>
-                Phone:{' '}
-                <a href={`tel:${brand.contactPhone}`}>
-                  {brand.contactPhone}
-                </a>
-              </p>
-            )}
-
-            {brand.contactEmail && (
-              <p>
-                Email:{' '}
-                <a href={`mailto:${brand.contactEmail}`}>
-                  {brand.contactEmail}
-                </a>
-              </p>
-            )}
-
-            {brand.contactAddress && (
-              <p>
-                Address: {brand.contactAddress}
-              </p>
-            )}
-          </div>
-        )}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            margin: '18px 0',
+          }}
+        >
+          <p>
+            Phone:{' '}
+            <a href={`tel:${'01601748748'}`}>
+              {'01601748748'}
+            </a>
+          </p>
+          <p>
+            Email:{' '}
+            <a href={`mailto:${'norashalife2025@gmail.com'}`}>
+              {'norashalife2025@gmail.com'}
+            </a>
+          </p>
+          {brand?.contactAddress && (
+            <p>Address: {brand.contactAddress}</p>
+          )}
+        </div>
 
         <div>
           <Link href="#shop">SHOP</Link>

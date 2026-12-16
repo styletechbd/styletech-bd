@@ -1905,3 +1905,594 @@ body {
 .product:hover .product-meta h3 {
   color: #526F5D !important;
 }
+
+
+/* =========================================
+   NORASHA — LIGHT PREMIUM STORE THEME
+   Brand refresh only; commerce functionality unchanged.
+========================================= */
+:root {
+  --bg: #ffffff;
+  --panel: #f8f7f7;
+  --gold: #b85f6d;
+  --ivory: #292326;
+  --muted: #777176;
+  --navy: #382c31;
+  --teal: #b85f6d;
+}
+body {
+  background: #fff !important;
+  color: #292326 !important;
+}
+.announcement {
+  background: #f8e9ec !important;
+  color: #75414b !important;
+  letter-spacing: 1.2px;
+}
+.header {
+  background: rgba(255,255,255,.96) !important;
+  border-bottom: 1px solid #eee6e8 !important;
+  box-shadow: 0 5px 24px rgba(55,35,40,.06) !important;
+}
+.logo { color: #292326 !important; }
+.logo span { color: #a94e5d !important; }
+nav a, .actions a, footer a { color: #51474b !important; }
+nav a:hover, .actions a:hover, footer a:hover { color: #a94e5d !important; }
+.hero {
+  background: linear-gradient(120deg,#fff 0%,#fbf5f6 58%,#f5e8eb 100%) !important;
+}
+.hero-copy > p:not(.eyebrow) { color: #71666b !important; }
+.hero h1 em, .story h2 em { color: #a94e5d !important; }
+.hero-art {
+  background: linear-gradient(145deg,#fff,#f4e6e9 75%) !important;
+  border: 1px solid #ead6db !important;
+}
+.art-circle { border-color: #c47b87 !important; box-shadow: 0 0 0 35px #c47b8710,0 0 0 70px #c47b8708 !important; }
+.art-label, .art-number { color: #a94e5d !important; }
+.button { color: #874653 !important; border-color: #b85f6d !important; }
+.button span, .text-link { color: #a94e5d !important; }
+.button:hover { background: #b85f6d !important; color: #fff !important; }
+#categories.section, .section { background: #fff; }
+.section h2 { color: #292326 !important; }
+.eyebrow { color: #a35b68 !important; }
+.categories { gap: 16px; }
+.category {
+  background: linear-gradient(145deg,#fff,#f8eff1) !important;
+  border: 1px solid #eee1e4 !important;
+  color: #292326 !important;
+  box-shadow: 0 5px 20px rgba(70,40,48,.035);
+}
+.category strong { color: #34292d !important; }
+.category span, .category i { color: #a94e5d !important; }
+.category:hover { border-color: #d6a3ac !important; box-shadow: 0 14px 30px rgba(120,65,78,.10) !important; }
+.category::before { background: radial-gradient(circle at 80% 80%,#b85f6d18,transparent 58%) !important; }
+.products-section { background: #faf8f8 !important; }
+.product-image { background: #fff !important; border: 1px solid #f0eaec; border-radius: 10px; }
+.product-image > span { color: #a94e5d !important; }
+.product-image button { color: #5d5055 !important; }
+.product-image button:hover { color: #a94e5d !important; }
+.product-meta h3 { color: #34292d !important; }
+.product-meta p, .product-meta > a { color: #a94e5d !important; }
+.product:hover .product-meta h3 { color: #a94e5d !important; }
+.product .home-size-button { background: #fff !important; color: #40363a !important; border-color: #e2c4ca !important; }
+.story {
+  background: linear-gradient(120deg,#fff,#f8edef) !important;
+  border-top: 1px solid #f0e3e6 !important;
+  border-bottom: 1px solid #f0e3e6 !important;
+}
+.story h2 { color: #33282d !important; }
+.story > p:not(.eyebrow) { color: #766b70 !important; }
+.button-light { background: #a94e5d !important; color: #fff !important; border-color: #a94e5d !important; }
+footer { background: #f8f4f5 !important; color: #44383d !important; border-top: 1px solid #eee4e7; }
+footer p, footer small { color: #766b70 !important; }
+footer .logo { color: #292326 !important; }
+.promo-hero {
+  background: #fbf6f7 !important;
+  color: #30262b !important;
+  border-bottom: 1px solid #f0e3e6 !important;
+}
+.promo-hero-background {
+  background: radial-gradient(circle at 78% 45%,rgba(184,95,109,.12),transparent 36%),linear-gradient(115deg,#fff 0%,#fbf5f6 58%,#f5e8eb 100%) !important;
+}
+.promo-hero-overlay {
+  background: linear-gradient(90deg,rgba(255,255,255,.99) 0%,rgba(255,255,255,.95) 34%,rgba(255,255,255,.68) 57%,rgba(255,255,255,.08) 100%) !important;
+}
+.promo-hero-copy h1 { color: #30262b !important; }
+.promo-hero-copy h2, .promo-hero-eyebrow, .promo-hero-eyebrow span { color: #a94e5d !important; }
+.promo-hero-eyebrow span { background: #a94e5d !important; }
+.promo-hero-description { color: #71666b !important; }
+.promo-hero-price strong { color: #30262b !important; }
+.promo-hero-price span, .promo-hero-button { background: #a94e5d !important; color: #fff !important; border-color: #a94e5d !important; }
+.promo-hero-button:hover { background: transparent !important; color: #a94e5d !important; }
+.promo-hero-decoration { color: #a94e5d !important; }
+.promo-hero-total { color: #766b70 !important; }
+.promo-hero-line { background: #d9aab2 !important; }
+.promo-hero-controls > button { color: #a94e5d !important; border-color: #d9aab2 !important; }
+.promo-hero-controls > button:hover { background: #a94e5d !important; color: #fff !important; }
+.promo-hero-indicators button { background: #d9c5ca !important; }
+.promo-hero-indicators button.active { background: #a94e5d !important; }
+.norasha-whatsapp {
+  position: fixed; right: 22px; bottom: 22px; z-index: 1200;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 13px 17px; border-radius: 999px;
+  background: #237b55; color: #fff !important;
+  text-decoration: none; font-size: 13px; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(25,95,65,.22);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.norasha-whatsapp:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(25,95,65,.28); }
+@media (max-width:760px) {
+  .header { background: rgba(255,255,255,.98) !important; }
+  .mobile-nav { background: #fff !important; border-top: 1px solid #eee6e8; box-shadow: 0 12px 22px rgba(55,35,40,.08); }
+  .mobile-nav a { color: #51474b !important; }
+  .promo-hero-overlay { background: linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.95)) !important; }
+  .norasha-whatsapp { right: 14px; bottom: 14px; padding: 12px 15px; }
+}
+
+
+/* =========================================
+   NORASHA FINAL BRAND REFINEMENT
+   Deep burgundy identity + larger wordmark + responsive campaign hero
+========================================= */
+:root {
+  --norasha-burgundy: #85001f;
+  --norasha-burgundy-deep: #690018;
+  --norasha-burgundy-soft: #f7e9ed;
+}
+
+/* Wordmark logo: the uploaded NORASHA logo is a horizontal wordmark. */
+.header .logo {
+  min-width: 0;
+  color: var(--norasha-burgundy) !important;
+  font-size: 27px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.5px !important;
+}
+.header .logo img {
+  width: 190px !important;
+  height: 54px !important;
+  max-width: min(34vw, 190px);
+  object-fit: contain;
+}
+.header .logo img + span {
+  display: none;
+}
+.header nav a:hover,
+.header .actions a:hover {
+  color: var(--norasha-burgundy) !important;
+}
+.header nav a::after {
+  background: var(--norasha-burgundy) !important;
+}
+.header .actions a:last-child {
+  border-color: rgba(133,0,31,.35) !important;
+}
+.header .actions a:last-child:hover {
+  background: var(--norasha-burgundy) !important;
+  color: #fff !important;
+  border-color: var(--norasha-burgundy) !important;
+}
+
+/* Taller, richer footer with stronger burgundy brand presence. */
+footer {
+  min-height: 340px;
+  padding: 82px 7% 34px !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(133,0,31,.12), transparent 58%),
+    linear-gradient(180deg, #fbf5f6 0%, #f3e7ea 100%) !important;
+  border-top: 3px solid var(--norasha-burgundy) !important;
+}
+footer .logo {
+  color: var(--norasha-burgundy) !important;
+  font-size: 30px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.5px !important;
+}
+footer .logo img {
+  width: 210px !important;
+  height: 60px !important;
+  max-width: min(50vw, 210px);
+  object-fit: contain;
+}
+footer .logo img + span {
+  display: none;
+}
+footer > p {
+  color: #62535a !important;
+  font-size: 14px !important;
+}
+footer a,
+footer > div[style] a {
+  color: var(--norasha-burgundy) !important;
+}
+footer small {
+  border-top-color: rgba(133,0,31,.16) !important;
+  color: #78676e !important;
+}
+
+/* Desktop promotional slide: keep copy and product image clearly separated. */
+.promo-hero {
+  min-height: 600px;
+}
+.promo-hero-content {
+  min-height: 600px;
+}
+.promo-hero-copy h1 {
+  color: var(--norasha-burgundy-deep) !important;
+  font-size: clamp(44px, 6vw, 76px);
+  font-weight: 700;
+  line-height: 1.04;
+}
+.promo-hero-copy h2 {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 20px;
+  padding: 8px 0 8px 15px;
+  border-left: 4px solid var(--norasha-burgundy);
+  color: var(--norasha-burgundy) !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: clamp(25px, 3.2vw, 39px) !important;
+  font-weight: 800 !important;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.promo-hero-image img {
+  object-fit: contain;
+  object-position: center right;
+}
+.promo-hero-price strong {
+  color: var(--norasha-burgundy-deep) !important;
+}
+.promo-hero-price span,
+.promo-hero-button {
+  background: var(--norasha-burgundy) !important;
+  border-color: var(--norasha-burgundy) !important;
+}
+.promo-hero-button:hover {
+  color: var(--norasha-burgundy) !important;
+}
+
+/* Mobile: preserve the two-column visual instead of zooming/cropping the product.
+   Text stays readable on the left; the product remains visible on the right. */
+@media (max-width: 760px) {
+  .header {
+    min-height: 82px !important;
+    height: 82px !important;
+    padding: 0 4% !important;
+  }
+  .header .logo {
+    flex: 0 1 auto;
+    max-width: 62%;
+  }
+  .header .logo img {
+    width: 170px !important;
+    height: 52px !important;
+    max-width: 100%;
+  }
+  .header .mobile-menu-toggle {
+    border-color: rgba(133,0,31,.45) !important;
+    color: var(--norasha-burgundy) !important;
+  }
+  .header .mobile-menu-toggle:hover {
+    background: var(--norasha-burgundy) !important;
+    color: #fff !important;
+  }
+  .header .mobile-nav {
+    background: #fff !important;
+    border-top-color: #ead7dc !important;
+    border-bottom-color: #d9b5bf !important;
+  }
+  .header .mobile-nav a:hover {
+    color: var(--norasha-burgundy) !important;
+  }
+  .promo-hero,
+  .promo-hero-content {
+    min-height: 500px !important;
+  }
+  .promo-hero-content {
+    padding: 48px 5% 92px !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  .promo-hero-copy {
+    width: 58% !important;
+    max-width: 58% !important;
+  }
+  .promo-hero-eyebrow {
+    gap: 7px;
+    margin-bottom: 13px;
+    font-size: 9px;
+    letter-spacing: 1.3px;
+  }
+  .promo-hero-eyebrow span {
+    width: 18px;
+  }
+  .promo-hero-copy h1 {
+    font-size: clamp(23px, 6.4vw, 38px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.6px !important;
+    overflow-wrap: anywhere;
+  }
+  .promo-hero-copy h2 {
+    margin-top: 13px !important;
+    padding: 6px 0 6px 9px !important;
+    border-left-width: 3px;
+    font-size: clamp(17px, 4.7vw, 25px) !important;
+    line-height: 1.18 !important;
+  }
+  .promo-hero-description {
+    margin-top: 12px !important;
+    font-size: 11px !important;
+    line-height: 1.55 !important;
+  }
+  .promo-hero-image {
+    top: 0 !important;
+    right: 0 !important;
+    left: auto !important;
+    width: 48% !important;
+    height: 100% !important;
+    opacity: 1 !important;
+  }
+  .promo-hero-image img {
+    object-fit: contain !important;
+    object-position: center right !important;
+    padding: 22px 3px 35px 0;
+  }
+  .promo-hero-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(255,255,255,.99) 0%,
+      rgba(255,255,255,.97) 43%,
+      rgba(255,255,255,.70) 60%,
+      rgba(255,255,255,.12) 100%
+    ) !important;
+  }
+  .promo-hero-price {
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .promo-hero-price strong {
+    font-size: 16px !important;
+  }
+  .promo-hero-price del {
+    font-size: 11px !important;
+  }
+  .promo-hero-price span {
+    padding: 4px 6px;
+    font-size: 8px;
+  }
+  .promo-hero-button {
+    min-height: 40px !important;
+    margin-top: 16px !important;
+    padding: 0 12px !important;
+    gap: 9px !important;
+    font-size: 9px !important;
+  }
+  .promo-hero-controls {
+    left: 5% !important;
+    bottom: 22px !important;
+  }
+  .promo-hero-decoration {
+    right: 5% !important;
+    bottom: 28px !important;
+  }
+  footer {
+    min-height: 320px;
+    padding: 65px 6% 28px !important;
+  }
+  footer .logo {
+    font-size: 25px !important;
+  }
+  footer .logo img {
+    width: 185px !important;
+    height: 54px !important;
+    max-width: 80vw;
+  }
+}
+
+@media (max-width: 390px) {
+  .header .logo img {
+    width: 148px !important;
+  }
+  .promo-hero,
+  .promo-hero-content {
+    min-height: 470px !important;
+  }
+  .promo-hero-content {
+    padding-top: 38px !important;
+  }
+  .promo-hero-copy {
+    width: 60% !important;
+    max-width: 60% !important;
+  }
+  .promo-hero-copy h1 {
+    font-size: clamp(21px, 6vw, 27px) !important;
+  }
+  .promo-hero-copy h2 {
+    font-size: clamp(15px, 4.4vw, 19px) !important;
+  }
+  .promo-hero-image {
+    width: 46% !important;
+  }
+}
+
+
+/* NORASHA text wordmark must always be visible, independent of old uploaded logo settings. */
+.header .logo img,
+footer .logo img { display: none !important; }
+.header .logo span,
+footer .logo span {
+  display: inline !important;
+  color: #85001f !important;
+  font-family: 'DM Sans', Arial, sans-serif !important;
+  font-size: inherit !important;
+  font-weight: 900 !important;
+  letter-spacing: 2px !important;
+  line-height: 1 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.header .logo {
+  color: #85001f !important;
+  font-size: clamp(25px, 2.2vw, 34px) !important;
+  font-weight: 900 !important;
+}
+footer .logo {
+  color: #85001f !important;
+  font-size: 31px !important;
+  font-weight: 900 !important;
+}
+@media (max-width: 760px) {
+  .header .logo { font-size: 25px !important; }
+  footer .logo { font-size: 27px !important; }
+}
+
+
+/* NORASHA editorial split hero — reference-inspired desktop and mobile layouts */
+.norasha-hero {
+  padding: 36px 5.2% 54px;
+  background: #fbf7f1;
+  color: #30282a;
+}
+.norasha-hero-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  align-items: center;
+  gap: clamp(34px, 5vw, 78px);
+}
+.norasha-hero-copy { min-width: 0; padding: 18px 0; }
+.norasha-hero-eyebrow {
+  margin: 0 0 17px;
+  color: #85001f;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+}
+.norasha-hero-brand {
+  margin: 0 0 12px;
+  color: #85001f;
+  font-size: clamp(48px, 6vw, 82px);
+  line-height: .98;
+  font-weight: 900;
+  letter-spacing: -3px;
+}
+.norasha-hero-copy h1 {
+  margin: 0;
+  color: #33282b;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(27px, 3.1vw, 43px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -.7px;
+}
+.norasha-hero-copy h2 {
+  margin: 12px 0 0;
+  color: #85001f;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(20px, 2.1vw, 29px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+.norasha-hero-description {
+  max-width: 480px;
+  margin: 17px 0 0;
+  color: #6d6264;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.norasha-hero-visual {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1.08 / 1;
+  overflow: hidden;
+  border-radius: 25px;
+  background: #f1e8e6;
+  box-shadow: 0 18px 50px rgba(70, 30, 40, .10);
+}
+.norasha-hero-visual > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.norasha-hero-image-placeholder {
+  width: 100%; height: 100%; display: grid; place-items: center;
+  color: #85001f; font-size: clamp(30px, 5vw, 58px); font-weight: 900;
+  letter-spacing: 4px; background: linear-gradient(135deg,#fff,#f0dfe3);
+}
+.norasha-hero-dots {
+  position: absolute; left: 0; right: 0; bottom: 17px;
+  display: flex; justify-content: center; align-items: center; gap: 9px;
+}
+.norasha-hero-dots button {
+  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 20px;
+  background: rgba(255,255,255,.7); cursor: pointer;
+}
+.norasha-hero-dots button.active { width: 25px; background: #fff; }
+.norasha-hero-price {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px;
+}
+.norasha-hero-price strong { color: #85001f; font-size: 23px; }
+.norasha-hero-price del { color: #8a8082; font-size: 15px; }
+.norasha-hero-price span {
+  padding: 6px 10px; border-radius: 30px; background: #85001f; color: #fff;
+  font-size: 11px; font-weight: 800;
+}
+.norasha-hero-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 27px;
+}
+.norasha-hero-shop-button, .norasha-hero-whatsapp-button {
+  min-height: 54px; display: inline-flex; justify-content: center; align-items: center;
+  gap: 12px; padding: 0 27px; border-radius: 999px; text-decoration: none;
+  font-size: 15px; font-weight: 800; transition: transform .2s ease, box-shadow .2s ease;
+}
+.norasha-hero-shop-button {
+  background: #85001f; color: #fff !important; box-shadow: 0 8px 20px rgba(133,0,31,.16);
+}
+.norasha-hero-whatsapp-button {
+  background: #159b68; color: #fff !important; box-shadow: 0 8px 20px rgba(21,155,104,.14);
+}
+.norasha-hero-shop-button:hover, .norasha-hero-whatsapp-button:hover {
+  transform: translateY(-3px); box-shadow: 0 12px 25px rgba(70,30,40,.17);
+}
+.norasha-hero-trust {
+  margin: 23px 0 0; color: #8a777b; font-size: 11px; font-weight: 700;
+  letter-spacing: 1.25px; text-transform: uppercase;
+}
+.norasha-hero-counter {
+  display: flex; align-items: center; gap: 10px; margin-top: 18px;
+  color: #85001f; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+}
+.norasha-hero-counter i { width: 42px; height: 1px; background: #c99da7; }
+
+@media (max-width: 760px) {
+  .norasha-hero { padding: 18px 4.5% 32px; }
+  .norasha-hero-inner { display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
+  .norasha-hero-visual { order: 0; width: 100%; aspect-ratio: 1.22 / 1; border-radius: 19px; }
+  .norasha-hero-copy { order: 1; padding: 0 1px 4px; }
+  .norasha-hero-eyebrow { margin-bottom: 9px; font-size: 10px; letter-spacing: 2px; }
+  .norasha-hero-brand { margin-bottom: 7px; font-size: clamp(39px, 11vw, 58px); letter-spacing: -2px; }
+  .norasha-hero-copy h1 { font-size: clamp(23px, 6.5vw, 31px); line-height: 1.12; }
+  .norasha-hero-copy h2 { margin-top: 8px; font-size: clamp(18px, 5vw, 23px); }
+  .norasha-hero-description { margin-top: 10px; font-size: 13px; line-height: 1.55; }
+  .norasha-hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .norasha-hero-shop-button, .norasha-hero-whatsapp-button {
+    min-height: 48px; padding: 0 10px; gap: 7px; font-size: 12px; white-space: nowrap;
+  }
+  .norasha-hero-trust { margin-top: 15px; font-size: 9px; line-height: 1.5; letter-spacing: .8px; }
+  .norasha-hero-counter { margin-top: 12px; }
+}
+@media (max-width: 360px) {
+  .norasha-hero-actions { grid-template-columns: 1fr; }
+}
+
+/* Keep desktop text on the left and featured image on the right. */
+@media (min-width: 761px) {
+  .norasha-hero-copy { order: 1; }
+  .norasha-hero-visual { order: 2; }
+}

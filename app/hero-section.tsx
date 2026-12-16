@@ -31,14 +31,10 @@ const formatPrice = (price: number) =>
 
 const getTypeLabel = (type: string) => {
   switch (type) {
-    case 'NEW_ARRIVALS':
-      return 'NEW ARRIVALS';
-    case 'FLASH_SALE':
-      return 'FLASH SALE';
-    case 'SPECIAL_OFFER':
-      return 'SPECIAL OFFER';
-    default:
-      return 'STYLETECH BD';
+    case 'NEW_ARRIVALS': return 'FRESH FINDS · NORASHA';
+    case 'FLASH_SALE': return 'SPECIAL PRICES · NORASHA';
+    case 'SPECIAL_OFFER': return 'CURATED FOR YOU';
+    default: return 'WELCOME TO NORASHA';
   }
 };
 
@@ -47,180 +43,97 @@ export default function HeroSection({
   mode,
   autoplay,
   interval,
-  animation,
 }: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [slides.length]);
+  useEffect(() => setActiveIndex(0), [slides.length]);
 
   useEffect(() => {
-    if (
-      mode !== 'AUTOMATIC' ||
-      !autoplay ||
-      slides.length <= 1
-    ) {
-      return;
-    }
-
+    if (!autoplay || slides.length <= 1) return;
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
-    }, Math.max(interval, 2000));
-
+    }, Math.max(interval, 2500));
     return () => window.clearInterval(timer);
   }, [mode, autoplay, interval, slides.length]);
 
-  if (slides.length === 0) {
-    return null;
-  }
+  if (slides.length === 0) return null;
 
   const currentSlide = slides[activeIndex];
-
-  const previousSlide = () => {
-    setActiveIndex(
-      (current) => (current - 1 + slides.length) % slides.length
-    );
-  };
-
-  const nextSlide = () => {
-    setActiveIndex((current) => (current + 1) % slides.length);
-  };
-
-  const animationClass = {
-    PREMIUM: 'premium',
-    FADE: 'fade',
-    SLIDE: 'slide',
-    ZOOM: 'zoom',
-  }[animation] || 'premium';
-
   const hasDiscount =
-    currentSlide.productPrice !== null &&
-    currentSlide.productPrice !== undefined &&
-    currentSlide.originalPrice !== null &&
-    currentSlide.originalPrice !== undefined &&
+    currentSlide.productPrice != null &&
+    currentSlide.originalPrice != null &&
     currentSlide.originalPrice > currentSlide.productPrice;
-
   const discountPercent = hasDiscount
-    ? Math.round(
-        ((currentSlide.originalPrice! - currentSlide.productPrice!) /
-          currentSlide.originalPrice!) *
-          100
-      )
+    ? Math.round(((currentSlide.originalPrice! - currentSlide.productPrice!) /
+        currentSlide.originalPrice!) * 100)
     : 0;
-
-  const buttonLink =
-    currentSlide.buttonLink ||
-    (currentSlide.productSlug
-      ? `/product/${currentSlide.productSlug}`
-      : '/#shop');
+  const buttonLink = currentSlide.buttonLink ||
+    (currentSlide.productSlug ? `/product/${currentSlide.productSlug}` : '/#shop');
 
   return (
-    <section className={`promo-hero promo-animation-${animationClass}`}>
-      <div className="promo-hero-background" />
-
-      {currentSlide.imageUrl && (
-        <div className="promo-hero-image">
-          <img
-            key={currentSlide.imageUrl}
-            src={currentSlide.imageUrl}
-            alt={currentSlide.title}
-          />
+    <section className="norasha-hero" aria-label="NORASHA featured collection">
+      <div className="norasha-hero-inner">
+        <div className="norasha-hero-visual">
+          {currentSlide.imageUrl ? (
+            <img key={currentSlide.imageUrl} src={currentSlide.imageUrl} alt={currentSlide.title} />
+          ) : (
+            <div className="norasha-hero-image-placeholder" aria-hidden="true">NORASHA</div>
+          )}
+          {slides.length > 1 && (
+            <div className="norasha-hero-dots" aria-label="Choose featured slide">
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  className={index === activeIndex ? 'active' : ''}
+                  onClick={() => setActiveIndex(index)}
+                  aria-label={`Show featured item ${index + 1}`}
+                  aria-current={index === activeIndex ? 'true' : undefined}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      )}
 
-      <div className="promo-hero-overlay" />
-
-      <div
-        className="promo-hero-content"
-        key={currentSlide.id}
-      >
-        <div className="promo-hero-copy">
-          <p className="promo-hero-eyebrow">
-            <span />
-            {getTypeLabel(currentSlide.type)}
-          </p>
-
+        <div className="norasha-hero-copy" key={currentSlide.id}>
+          <p className="norasha-hero-eyebrow">{getTypeLabel(currentSlide.type)}</p>
+          <p className="norasha-hero-brand">NORASHA</p>
           <h1>{currentSlide.title}</h1>
-
-          {currentSlide.subtitle && (
-            <h2>{currentSlide.subtitle}</h2>
-          )}
-
-          {currentSlide.description && (
-            <p className="promo-hero-description">
-              {currentSlide.description}
-            </p>
-          )}
+          {currentSlide.subtitle && <h2>{currentSlide.subtitle}</h2>}
+          {currentSlide.description && <p className="norasha-hero-description">{currentSlide.description}</p>}
 
           {hasDiscount && (
-            <div className="promo-hero-price">
-              <strong>
-                {formatPrice(currentSlide.productPrice!)}
-              </strong>
-
-              <del>
-                {formatPrice(currentSlide.originalPrice!)}
-              </del>
-
+            <div className="norasha-hero-price">
+              <strong>{formatPrice(currentSlide.productPrice!)}</strong>
+              <del>{formatPrice(currentSlide.originalPrice!)}</del>
               <span>{discountPercent}% OFF</span>
             </div>
           )}
 
-          <Link
-            href={buttonLink}
-            className="promo-hero-button"
-          >
-            {currentSlide.buttonText || 'SHOP NOW'}
-            <span>↗</span>
-          </Link>
-        </div>
-
-        <div className="promo-hero-decoration">
-          <span className="promo-hero-number">
-            {String(activeIndex + 1).padStart(2, '0')}
-          </span>
-
-          <span className="promo-hero-line" />
-
-          <span className="promo-hero-total">
-            {String(slides.length).padStart(2, '0')}
-          </span>
-        </div>
-      </div>
-
-      {slides.length > 1 && (
-        <div className="promo-hero-controls">
-          <button
-            type="button"
-            onClick={previousSlide}
-            aria-label="Previous slide"
-          >
-            ←
-          </button>
-
-          <div className="promo-hero-indicators">
-            {slides.map((slide, index) => (
-              <button
-                type="button"
-                key={slide.id}
-                className={index === activeIndex ? 'active' : ''}
-                onClick={() => setActiveIndex(index)}
-                aria-label={`Go to slide ${index + 1}`}
-                aria-current={index === activeIndex ? 'true' : undefined}
-              />
-            ))}
+          <div className="norasha-hero-actions">
+            <Link href={buttonLink} className="norasha-hero-shop-button">
+              {currentSlide.buttonText || 'SHOP NOW'} <span>↗</span>
+            </Link>
+            <a
+              href="https://wa.me/8801601748748"
+              target="_blank"
+              rel="noreferrer"
+              className="norasha-hero-whatsapp-button"
+            >
+              <span aria-hidden="true">◉</span> Order on WhatsApp
+            </a>
           </div>
 
-          <button
-            type="button"
-            onClick={nextSlide}
-            aria-label="Next slide"
-          >
-            →
-          </button>
+          <p className="norasha-hero-trust">Shoes · Fashion · Ornaments · Skincare</p>
+          {slides.length > 1 && (
+            <div className="norasha-hero-counter">
+              <span>{String(activeIndex + 1).padStart(2, '0')}</span>
+              <i />
+              <span>{String(slides.length).padStart(2, '0')}</span>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

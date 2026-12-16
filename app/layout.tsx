@@ -24,11 +24,11 @@ async function getWebsiteSettings() {
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getWebsiteSettings();
 
-  const websiteName = brand?.name || 'StyleTech BD';
+  const websiteName = 'NORASHA';
 
   return {
-    title: 'StyleTech BD | Premium Shoes, Fashion & Accessories in Bangladesh',
-    description: 'StyleTech BD offers premium shoes, fashion, bags and accessories in Bangladesh. Discover quality products at great prices with Cash on Delivery.',
+    title: 'NORASHA | Shoes, Fashion, Beauty & Lifestyle',
+    description: 'Discover shoes, fashion, ornaments, skincare and lifestyle essentials at NORASHA. Shop your favourites online in Bangladesh.',
     icons: brand?.faviconUrl
       ? {
           icon: brand.faviconUrl,
