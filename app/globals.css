@@ -2316,3 +2316,34 @@ footer small {
     width: 46% !important;
   }
 }
+
+
+/* NORASHA text wordmark must always be visible, independent of old uploaded logo settings. */
+.header .logo img,
+footer .logo img { display: none !important; }
+.header .logo span,
+footer .logo span {
+  display: inline !important;
+  color: #85001f !important;
+  font-family: 'DM Sans', Arial, sans-serif !important;
+  font-size: inherit !important;
+  font-weight: 900 !important;
+  letter-spacing: 2px !important;
+  line-height: 1 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.header .logo {
+  color: #85001f !important;
+  font-size: clamp(25px, 2.2vw, 34px) !important;
+  font-weight: 900 !important;
+}
+footer .logo {
+  color: #85001f !important;
+  font-size: 31px !important;
+  font-weight: 900 !important;
+}
+@media (max-width: 760px) {
+  .header .logo { font-size: 25px !important; }
+  footer .logo { font-size: 27px !important; }
+}
