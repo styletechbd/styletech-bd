@@ -2490,3 +2490,9 @@ footer .logo {
 @media (max-width: 360px) {
   .norasha-hero-actions { grid-template-columns: 1fr; }
 }
+
+/* Keep desktop text on the left and featured image on the right. */
+@media (min-width: 761px) {
+  .norasha-hero-copy { order: 1; }
+  .norasha-hero-visual { order: 2; }
+}
