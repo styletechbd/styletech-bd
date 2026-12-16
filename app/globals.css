@@ -1905,3 +1905,126 @@ body {
 .product:hover .product-meta h3 {
   color: #526F5D !important;
 }
+
+
+/* =========================================
+   NORASHA — LIGHT PREMIUM STORE THEME
+   Brand refresh only; commerce functionality unchanged.
+========================================= */
+:root {
+  --bg: #ffffff;
+  --panel: #f8f7f7;
+  --gold: #b85f6d;
+  --ivory: #292326;
+  --muted: #777176;
+  --navy: #382c31;
+  --teal: #b85f6d;
+}
+body {
+  background: #fff !important;
+  color: #292326 !important;
+}
+.announcement {
+  background: #f8e9ec !important;
+  color: #75414b !important;
+  letter-spacing: 1.2px;
+}
+.header {
+  background: rgba(255,255,255,.96) !important;
+  border-bottom: 1px solid #eee6e8 !important;
+  box-shadow: 0 5px 24px rgba(55,35,40,.06) !important;
+}
+.logo { color: #292326 !important; }
+.logo span { color: #a94e5d !important; }
+nav a, .actions a, footer a { color: #51474b !important; }
+nav a:hover, .actions a:hover, footer a:hover { color: #a94e5d !important; }
+.hero {
+  background: linear-gradient(120deg,#fff 0%,#fbf5f6 58%,#f5e8eb 100%) !important;
+}
+.hero-copy > p:not(.eyebrow) { color: #71666b !important; }
+.hero h1 em, .story h2 em { color: #a94e5d !important; }
+.hero-art {
+  background: linear-gradient(145deg,#fff,#f4e6e9 75%) !important;
+  border: 1px solid #ead6db !important;
+}
+.art-circle { border-color: #c47b87 !important; box-shadow: 0 0 0 35px #c47b8710,0 0 0 70px #c47b8708 !important; }
+.art-label, .art-number { color: #a94e5d !important; }
+.button { color: #874653 !important; border-color: #b85f6d !important; }
+.button span, .text-link { color: #a94e5d !important; }
+.button:hover { background: #b85f6d !important; color: #fff !important; }
+#categories.section, .section { background: #fff; }
+.section h2 { color: #292326 !important; }
+.eyebrow { color: #a35b68 !important; }
+.categories { gap: 16px; }
+.category {
+  background: linear-gradient(145deg,#fff,#f8eff1) !important;
+  border: 1px solid #eee1e4 !important;
+  color: #292326 !important;
+  box-shadow: 0 5px 20px rgba(70,40,48,.035);
+}
+.category strong { color: #34292d !important; }
+.category span, .category i { color: #a94e5d !important; }
+.category:hover { border-color: #d6a3ac !important; box-shadow: 0 14px 30px rgba(120,65,78,.10) !important; }
+.category::before { background: radial-gradient(circle at 80% 80%,#b85f6d18,transparent 58%) !important; }
+.products-section { background: #faf8f8 !important; }
+.product-image { background: #fff !important; border: 1px solid #f0eaec; border-radius: 10px; }
+.product-image > span { color: #a94e5d !important; }
+.product-image button { color: #5d5055 !important; }
+.product-image button:hover { color: #a94e5d !important; }
+.product-meta h3 { color: #34292d !important; }
+.product-meta p, .product-meta > a { color: #a94e5d !important; }
+.product:hover .product-meta h3 { color: #a94e5d !important; }
+.product .home-size-button { background: #fff !important; color: #40363a !important; border-color: #e2c4ca !important; }
+.story {
+  background: linear-gradient(120deg,#fff,#f8edef) !important;
+  border-top: 1px solid #f0e3e6 !important;
+  border-bottom: 1px solid #f0e3e6 !important;
+}
+.story h2 { color: #33282d !important; }
+.story > p:not(.eyebrow) { color: #766b70 !important; }
+.button-light { background: #a94e5d !important; color: #fff !important; border-color: #a94e5d !important; }
+footer { background: #f8f4f5 !important; color: #44383d !important; border-top: 1px solid #eee4e7; }
+footer p, footer small { color: #766b70 !important; }
+footer .logo { color: #292326 !important; }
+.promo-hero {
+  background: #fbf6f7 !important;
+  color: #30262b !important;
+  border-bottom: 1px solid #f0e3e6 !important;
+}
+.promo-hero-background {
+  background: radial-gradient(circle at 78% 45%,rgba(184,95,109,.12),transparent 36%),linear-gradient(115deg,#fff 0%,#fbf5f6 58%,#f5e8eb 100%) !important;
+}
+.promo-hero-overlay {
+  background: linear-gradient(90deg,rgba(255,255,255,.99) 0%,rgba(255,255,255,.95) 34%,rgba(255,255,255,.68) 57%,rgba(255,255,255,.08) 100%) !important;
+}
+.promo-hero-copy h1 { color: #30262b !important; }
+.promo-hero-copy h2, .promo-hero-eyebrow, .promo-hero-eyebrow span { color: #a94e5d !important; }
+.promo-hero-eyebrow span { background: #a94e5d !important; }
+.promo-hero-description { color: #71666b !important; }
+.promo-hero-price strong { color: #30262b !important; }
+.promo-hero-price span, .promo-hero-button { background: #a94e5d !important; color: #fff !important; border-color: #a94e5d !important; }
+.promo-hero-button:hover { background: transparent !important; color: #a94e5d !important; }
+.promo-hero-decoration { color: #a94e5d !important; }
+.promo-hero-total { color: #766b70 !important; }
+.promo-hero-line { background: #d9aab2 !important; }
+.promo-hero-controls > button { color: #a94e5d !important; border-color: #d9aab2 !important; }
+.promo-hero-controls > button:hover { background: #a94e5d !important; color: #fff !important; }
+.promo-hero-indicators button { background: #d9c5ca !important; }
+.promo-hero-indicators button.active { background: #a94e5d !important; }
+.norasha-whatsapp {
+  position: fixed; right: 22px; bottom: 22px; z-index: 1200;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 13px 17px; border-radius: 999px;
+  background: #237b55; color: #fff !important;
+  text-decoration: none; font-size: 13px; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(25,95,65,.22);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.norasha-whatsapp:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(25,95,65,.28); }
+@media (max-width:760px) {
+  .header { background: rgba(255,255,255,.98) !important; }
+  .mobile-nav { background: #fff !important; border-top: 1px solid #eee6e8; box-shadow: 0 12px 22px rgba(55,35,40,.08); }
+  .mobile-nav a { color: #51474b !important; }
+  .promo-hero-overlay { background: linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.95)) !important; }
+  .norasha-whatsapp { right: 14px; bottom: 14px; padding: 12px 15px; }
+}
