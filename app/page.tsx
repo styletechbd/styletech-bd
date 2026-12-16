@@ -726,14 +726,14 @@ export default async function Home() {
         >
           <p>
             Phone:{' '}
-            <a href={`tel:${brand?.contactPhone || '01601748748'}`}>
-              {brand?.contactPhone || '01601748748'}
+            <a href={`tel:${'01601748748'}`}>
+              {'01601748748'}
             </a>
           </p>
           <p>
             Email:{' '}
-            <a href={`mailto:${brand?.contactEmail || 'norashalife2025@gmail.com'}`}>
-              {brand?.contactEmail || 'norashalife2025@gmail.com'}
+            <a href={`mailto:${'norashalife2025@gmail.com'}`}>
+              {'norashalife2025@gmail.com'}
             </a>
           </p>
           {brand?.contactAddress && (
