@@ -144,7 +144,7 @@ export default function HeroSection({
           <h1>{currentSlide.title}</h1>
 
           {currentSlide.subtitle && (
-            <h2>{currentSlide.subtitle}</h2>
+            <h2 className="promo-hero-product-name">{currentSlide.subtitle}</h2>
           )}
 
           {currentSlide.description && (
