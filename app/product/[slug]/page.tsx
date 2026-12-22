@@ -121,7 +121,7 @@ export default async function ProductDetailsPage({ params }: PageProps) {
             stock={product.stock}
             sizes={sizes}
             images={images}
-            categoryName={product.category?.name || 'STYLETECH COLLECTION'}
+            categoryName={product.category?.name || 'NORASHA COLLECTION'}
             description={
               product.description ||
               'এই প্রোডাক্ট সম্পর্কে বিস্তারিত তথ্য শীঘ্রই যুক্ত করা হবে।'
