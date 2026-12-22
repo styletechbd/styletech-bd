@@ -22,6 +22,7 @@ type ProductPurchasePanelProps = {
   categoryName: string;
   description: string | null;
   sku: string | null;
+  whatsappPhone: string;
 };
 
 type CartItem = {
@@ -35,7 +36,7 @@ type CartItem = {
   stock: number;
 };
 
-const gold = '#c9a45d';
+const gold = '#88001B';
 const cream = '#171717';
 const lightGlass = 'rgba(255, 255, 255, 0.72)';
 
@@ -469,6 +470,7 @@ export function ProductPurchasePanel({
   categoryName,
   description,
   sku,
+  whatsappPhone,
 }: ProductPurchasePanelProps) {
   const router = useRouter();
 
@@ -485,6 +487,18 @@ export function ProductPurchasePanel({
   const discountPercent = hasDiscount
     ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
     : 0;
+
+  const normalizedWhatsApp = whatsappPhone.replace(/\D/g, '').replace(/^0/, '880');
+  const whatsappMessage = [
+    `Hello NORASHA, I would like to order: ${productName}`,
+    `Price: Tk ${price}`,
+    `Quantity: ${quantity}`,
+    selectedSize ? `Size: ${selectedSize}` : '',
+    `Product: https://norashalife.com/product/${productSlug}`,
+  ].filter(Boolean).join('\n');
+  const whatsappHref = normalizedWhatsApp
+    ? `https://wa.me/${normalizedWhatsApp}?text=${encodeURIComponent(whatsappMessage)}`
+    : '';
 
   async function addProduct(goToCheckout: boolean) {
     if (actionLoading) return;
@@ -599,6 +613,7 @@ export function ProductPurchasePanel({
         style={{
           color: '#171717',
           fontSize: 'clamp(23px, 3vw, 34px)',
+          fontFamily: 'Playfair Display, Georgia, serif',
           lineHeight: 1.35,
           fontWeight: 700,
           margin: 0,
@@ -651,7 +666,7 @@ export function ProductPurchasePanel({
 
       <div
         style={{
-          borderTop: '1px solid #383838',
+          borderTop: '1px solid #eadde0',
           margin: '23px 0',
         }}
       />
@@ -665,7 +680,7 @@ export function ProductPurchasePanel({
 
           <p
             style={{
-              color: '#aaa',
+              color: '#6d6264',
               fontSize: 13,
               lineHeight: 1.8,
               whiteSpace: 'pre-line',
@@ -718,10 +733,10 @@ export function ProductPurchasePanel({
                     cursor: 'pointer',
                     fontWeight: 700,
                     color: '#171717',
-                    background: selected ? '#e8d7b5' : lightGlass,
+                    background: selected ? '#f6e8eb' : lightGlass,
                     border: selected
                       ? `2px solid ${gold}`
-                      : '1px solid #51442d',
+                      : '1px solid #d8c4c9',
                   }}
                 >
                   {size}
@@ -802,9 +817,9 @@ export function ProductPurchasePanel({
           style={{
             minWidth: 0,
             padding: '15px 5px',
-            background: '#171717',
-            color: gold,
-            border: `1px solid ${gold}`,
+            background: '#88001B',
+            color: '#ffffff',
+            border: '1px solid #88001B',
             borderRadius: 5,
             fontWeight: 800,
             fontSize: 11,
@@ -829,14 +844,19 @@ export function ProductPurchasePanel({
           style={{
             minWidth: 0,
             padding: '15px 5px',
-            background: stock > 0 ? gold : '#555',
-            color: '#090909',
-            border: `1px solid ${gold}`,
-            borderRadius: 5,
-            fontWeight: 800,
-            fontSize: 11,
+            background: stock > 0 ? '#A6002B' : '#777777',
+            color: '#ffffff',
+            border: '1px solid #A6002B',
+            borderRadius: 6,
+            fontWeight: 900,
+            fontSize: 12,
+            letterSpacing: '0.45px',
             cursor: stock > 0 && actionLoading === null ? 'pointer' : 'not-allowed',
-            opacity: stock > 0 && actionLoading === null ? 1 : 0.5,
+            opacity: stock > 0 ? 1 : 0.55,
+            filter: 'none',
+            boxShadow: stock > 0 ? '0 5px 14px rgba(166, 0, 43, 0.28)' : 'none',
+            textShadow: 'none',
+            transition: 'background 160ms ease, box-shadow 160ms ease, transform 160ms ease',
           }}
         >
           {actionLoading === 'checkout' ? (
@@ -848,6 +868,54 @@ export function ProductPurchasePanel({
             'BUY NOW ↗'
           )}
         </button>
+      </div>
+
+      <div style={{ marginTop: 10 }}>
+        {whatsappHref ? (
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'flex',
+              width: '100%',
+              minHeight: 50,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 9,
+              padding: '14px 12px',
+              background: '#159B68',
+              color: '#fff',
+              border: '1px solid #159B68',
+              borderRadius: 5,
+              fontWeight: 800,
+              fontSize: 12,
+              textDecoration: 'none',
+            }}
+          >
+            ORDER ON WHATSAPP
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled
+            title="Set NORASHA_WHATSAPP_NUMBER to enable WhatsApp orders"
+            style={{
+              width: '100%',
+              minHeight: 50,
+              padding: '14px 12px',
+              background: '#e7e1e2',
+              color: '#776b6e',
+              border: '1px solid #e0d5d8',
+              borderRadius: 5,
+              fontWeight: 800,
+              fontSize: 12,
+              cursor: 'not-allowed',
+            }}
+          >
+            ORDER ON WHATSAPP
+          </button>
+        )}
       </div>
 
       <style jsx>{`
@@ -892,7 +960,7 @@ export function ProductPurchasePanel({
       <div
         style={{
           borderTop: '1px solid #383838',
-          borderBottom: '1px solid #383838',
+          borderBottom: '1px solid #eadde0',
           padding: '20px 0',
           marginTop: 25,
         }}

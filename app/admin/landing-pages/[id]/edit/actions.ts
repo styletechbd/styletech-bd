@@ -2,6 +2,8 @@
 'use server';
 
 import { prisma } from '@/lib/prisma';
+import { supabaseAdmin } from '@/lib/supabase-admin';
+import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '@/lib/admin-auth';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -15,6 +17,11 @@ export async function saveCampaignContent(formData: FormData) {
   const heroTitle = String(formData.get('heroTitle') || '').trim();
   const heroSubtitle = String(formData.get('heroSubtitle') || '').trim();
   const buttonText = String(formData.get('buttonText') || '').trim();
+  const heroStyle = String(formData.get('heroStyle') || 'IMAGE_BACKGROUND');
+  const heroEyebrow = String(formData.get('heroEyebrow') || '').trim();
+  const heroAlignment = String(formData.get('heroAlignment') || 'CENTER');
+  const heroHeight = String(formData.get('heroHeight') || 'STANDARD');
+  const heroOverlay = String(formData.get('heroOverlay') || 'MEDIUM');
 
   const material = String(formData.get('material') || '').trim();
   const design = String(formData.get('design') || '').trim();
@@ -38,9 +45,15 @@ export async function saveCampaignContent(formData: FormData) {
     throw new Error('Campaign name must be between 3 and 100 characters.');
   }
 
+  if (!['IMAGE_BACKGROUND', 'SPLIT'].includes(heroStyle)) throw new Error('Invalid hero banner style.');
+  if (!['CENTER', 'LEFT'].includes(heroAlignment)) throw new Error('Invalid hero text alignment.');
+  if (!['COMPACT', 'STANDARD', 'TALL'].includes(heroHeight)) throw new Error('Invalid hero banner height.');
+  if (!['LIGHT', 'MEDIUM', 'DARK'].includes(heroOverlay)) throw new Error('Invalid hero image overlay.');
+
   const textFields = [
     heroTitle,
     heroSubtitle,
+    heroEyebrow,
     buttonText,
     material,
     design,
@@ -72,6 +85,7 @@ export async function saveCampaignContent(formData: FormData) {
     select: {
       id: true,
       content: true,
+      brandId: true,
     },
   });
 
@@ -86,6 +100,24 @@ export async function saveCampaignContent(formData: FormData) {
       ? campaign.content
       : {};
 
+
+  let heroImageUrl = typeof previousContent.heroImageUrl === 'string' ? previousContent.heroImageUrl : '';
+  const heroImage = formData.get('heroImage');
+  if (heroImage instanceof File && heroImage.size > 0) {
+    const allowedTypes: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+    if (heroImage.size > 5 * 1024 * 1024 || !allowedTypes[heroImage.type]) throw new Error('Hero banner must be JPG, PNG or WEBP and no larger than 5MB.');
+    const buffer = Buffer.from(await heroImage.arrayBuffer());
+    const validSignature =
+      (heroImage.type === 'image/jpeg' && buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) ||
+      (heroImage.type === 'image/png' && buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
+      (heroImage.type === 'image/webp' && buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP');
+    if (!validSignature) throw new Error('Invalid hero banner image.');
+    const filePath = `${campaign.brandId}/campaign-hero/${randomUUID()}.${allowedTypes[heroImage.type]}`;
+    const { error } = await supabaseAdmin.storage.from('product-images').upload(filePath, buffer, { contentType: heroImage.type, upsert: false });
+    if (error) throw new Error(error.message);
+    heroImageUrl = supabaseAdmin.storage.from('product-images').getPublicUrl(filePath).data.publicUrl;
+  }
+
   await prisma.landingPage.update({
     where: {
       id: campaign.id,
@@ -98,7 +130,13 @@ export async function saveCampaignContent(formData: FormData) {
         version: 1,
         heroTitle,
         heroSubtitle,
+        heroEyebrow,
+        heroAlignment,
+        heroHeight,
+        heroOverlay,
         buttonText,
+        heroImageUrl,
+        heroStyle,
         productDetails: {
           material,
           design,

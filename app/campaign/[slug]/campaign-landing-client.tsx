@@ -2,7 +2,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import SiteHeader from '@/app/site-header';
+import SiteFooter from '@/app/site-footer';
 
 type CampaignData = {
   id: string;
@@ -25,9 +26,25 @@ type ProductData = {
   sizes: string[];
 };
 
+type RelatedProductData = {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  imageUrl: string | null;
+  categoryId: string | null;
+};
+
 type Props = {
   campaign: CampaignData;
   product: ProductData;
+  relatedProducts: RelatedProductData[];
+  brandName: string;
+  logoUrl?: string | null;
+  footerText?: string | null;
+  contactEmail?: string | null;
+  contactAddress?: string | null;
+  whatsappPhone: string;
 };
 
 type CartItem = {
@@ -64,6 +81,13 @@ function money(value: number) {
 export default function CampaignLandingClient({
   campaign,
   product,
+  relatedProducts,
+  brandName,
+  logoUrl,
+  footerText,
+  contactEmail,
+  contactAddress,
+  whatsappPhone,
 }: Props) {
   const content = useMemo(
     () => readContent(campaign.content),
@@ -79,6 +103,12 @@ export default function CampaignLandingClient({
 
   const buttonText =
     content.buttonText || 'এখনই অর্ডার করুন';
+  const heroImageUrl = typeof content.heroImageUrl === 'string' ? content.heroImageUrl : '';
+  const heroStyle = content.heroStyle === 'SPLIT' ? 'SPLIT' : 'IMAGE_BACKGROUND';
+  const heroEyebrow = typeof content.heroEyebrow === 'string' ? content.heroEyebrow : 'NORASHA · PREMIUM COLLECTION';
+  const heroAlignment = content.heroAlignment === 'LEFT' ? 'LEFT' : 'CENTER';
+  const heroHeight = ['COMPACT', 'TALL'].includes(content.heroHeight) ? content.heroHeight : 'STANDARD';
+  const heroOverlay = ['LIGHT', 'DARK'].includes(content.heroOverlay) ? content.heroOverlay : 'MEDIUM';
 
   const productDetails = content.productDetails || {};
   const sizeGuide = content.sizeGuide || {};
@@ -96,6 +126,18 @@ export default function CampaignLandingClient({
   const [message, setMessage] = useState('');
 
   const selectedImage = images[activeImage] || '';
+
+  const normalizedWhatsApp = whatsappPhone.replace(/\D/g, '').replace(/^0/, '880');
+  const whatsappMessage = [
+    `Hello NORASHA, I would like to order: ${product.name}`,
+    `Price: Tk ${product.price}`,
+    `Quantity: ${quantity}`,
+    selectedSize ? `Size: ${selectedSize}` : '',
+    `Product: https://norashalife.com/campaign/${campaign.slug}`,
+  ].filter(Boolean).join('\n');
+  const whatsappHref = normalizedWhatsApp
+    ? `https://wa.me/${normalizedWhatsApp}?text=${encodeURIComponent(whatsappMessage)}`
+    : '';
 
   // Discount calculation
   const hasDiscount =
@@ -254,7 +296,9 @@ export default function CampaignLandingClient({
           margin: 0;
           background: #fff;
           color: #171717;
-          font-family: Arial, Helvetica, sans-serif;
+          font-family: 'DM Sans', sans-serif;
+          /* Do not create an overflow scroll-container that can disable sticky positioning. */
+          overflow-x: clip !important;
         }
 
         button,
@@ -263,16 +307,62 @@ export default function CampaignLandingClient({
         }
 
         .campaign-page {
-          --luxury-red: #b51f32;
-          --luxury-red-dark: #94182a;
-          --luxury-gold: #b69a67;
+          font-family: 'DM Sans', sans-serif;
+        }
+
+        .campaign-page h1,
+        .campaign-page h2,
+        .campaign-page h3 {
+          font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .campaign-page .whatsapp-button {
+          display: flex;
+          width: 100%;
+          min-height: 50px;
+          align-items: center;
+          justify-content: center;
+          margin-top: 10px;
+          background: #159B68;
+          color: #fff;
+          border: 1px solid #159B68;
+          border-radius: 7px;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 13px;
+          font-weight: 800;
+          text-decoration: none;
+          cursor: pointer;
+        }
+
+        .campaign-page .whatsapp-button:disabled {
+          background: #e7e1e2;
+          border-color: #e0d5d8;
+          color: #776b6e;
+          cursor: not-allowed;
+        }
+
+        .campaign-page {
+          --luxury-red: #88001B;
+          --luxury-red-dark: #6f0016;
+          --luxury-gold: #A94E5D;
           --luxury-border: #ededed;
           --luxury-muted: #777;
 
           min-height: 100vh;
-          overflow: hidden;
+          /* Keep the shared homepage header sticky to the viewport while allowing
+             campaign sections to render without horizontal overflow. */
+          overflow-x: clip;
           background: #fff;
           color: #171717;
+        }
+
+        /* The shared global stylesheet sets .header back to position: relative.
+           Re-assert sticky specifically for the campaign page and keep it above sections. */
+        .campaign-page > .header {
+          position: sticky !important;
+          top: 0 !important;
+          z-index: 10000 !important;
+          align-self: flex-start;
         }
 
         @keyframes luxuryFade {
@@ -383,7 +473,7 @@ export default function CampaignLandingClient({
           position: relative;
           isolation: isolate;
           overflow: hidden;
-          padding: 85px 6% 75px;
+          padding: 38px 6% 42px;
           text-align: center;
           background:
             radial-gradient(
@@ -406,6 +496,41 @@ export default function CampaignLandingClient({
           background: rgba(255,255,255,.75);
           filter: blur(25px);
         }
+
+
+        .hero.has-image {
+          display: flex;
+          min-height: 430px;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 56px 6%;
+          background: #2a2022;
+          color: #fff;
+        }
+        .hero-background { position: absolute; inset: 0; z-index: -2; }
+        .hero-background img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+        .hero.has-image::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          background: var(--hero-overlay, linear-gradient(90deg, rgba(22,8,12,.58), rgba(22,8,12,.28)));
+        }
+        .hero.overlay-light { --hero-overlay: linear-gradient(90deg, rgba(22,8,12,.28), rgba(22,8,12,.12)); }
+        .hero.overlay-medium { --hero-overlay: linear-gradient(90deg, rgba(22,8,12,.58), rgba(22,8,12,.28)); }
+        .hero.overlay-dark { --hero-overlay: linear-gradient(90deg, rgba(22,8,12,.78), rgba(22,8,12,.48)); }
+        .hero.hero-compact { min-height: 300px; padding-top: 34px; padding-bottom: 34px; }
+        .hero.hero-standard { min-height: 430px; }
+        .hero.hero-tall { min-height: 560px; }
+        .hero.align-left { text-align: left; align-items: flex-start; }
+        .hero.align-center { text-align: center; align-items: center; }
+        .hero.has-image .eyebrow,
+        .hero.has-image h1 { color: #fff; }
+        .hero.has-image p { color: rgba(255,255,255,.9); }
+        .hero.split-hero { min-height: 340px; text-align: left; align-items: flex-start; }
+        .hero.split-hero h1,
+        .hero.split-hero p { margin-left: 0; margin-right: 0; }
 
         .eyebrow {
           color: var(--luxury-red);
@@ -580,7 +705,7 @@ export default function CampaignLandingClient({
           display: inline-block;
           margin-left: 10px;
           padding: 6px 10px;
-          background: #b51f32;
+          background: #88001B;
           color: #fff;
           border-radius: 5px;
           font-size: 12px;
@@ -952,19 +1077,173 @@ export default function CampaignLandingClient({
           box-shadow: 0 20px 70px rgba(0,0,0,.2);
         }
 
+        .campaign-discover-section {
+          box-sizing: border-box;
+          width: 100%;
+          margin: 58px auto 0;
+          padding: 42px max(24px, calc((100% - 1650px) / 2)) 48px;
+          border-top: 1px solid #ededed;
+          background: #fff;
+          background-image: radial-gradient(#e8e8e8 1.35px, transparent 1.35px);
+          background-size: 48px 48px;
+        }
+        .campaign-discover-eyebrow {
+          max-width: 1650px;
+          margin: 0 auto 8px;
+          color: #A94E5D;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 2px;
+        }
+        .campaign-discover-heading {
+          max-width: 1650px;
+          margin: 0 auto 30px;
+          color: #34292D;
+          font-family: 'Playfair Display', Georgia, serif;
+          font-size: clamp(25px, 3vw, 34px);
+          line-height: 1.2;
+        }
+        .campaign-discover-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 28px 34px;
+          max-width: 1650px;
+          margin: 0 auto;
+        }
+        .campaign-discover-card {
+          display: block;
+          min-width: 0;
+          color: #171717;
+          text-decoration: none;
+        }
+        .campaign-discover-media {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          aspect-ratio: 1 / 1.08;
+          overflow: hidden;
+          border: 1px solid transparent;
+          border-radius: 20px;
+          background: #f0f0f2;
+          transition: border-color .2s ease;
+        }
+        .campaign-discover-kicker {
+          position: absolute;
+          z-index: 2;
+          top: 28px;
+          left: 24px;
+          max-width: calc(100% - 48px);
+          overflow: hidden;
+          color: #151515;
+          font-size: 12px;
+          font-weight: 800;
+          line-height: 1.3;
+          letter-spacing: 1.1px;
+          text-overflow: ellipsis;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+        .campaign-discover-watermark {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          color: rgba(20,20,20,.10);
+          font-size: clamp(34px, 5vw, 92px);
+          line-height: 1;
+          font-weight: 900;
+          letter-spacing: -3px;
+          transform: translate(-50%,-50%);
+          white-space: nowrap;
+          pointer-events: none;
+        }
+        .campaign-discover-image {
+          position: relative;
+          z-index: 1;
+          display: block;
+          width: 92%;
+          height: 72%;
+          margin-top: 24px;
+          object-fit: contain;
+          mix-blend-mode: multiply;
+          transition: transform .28s ease;
+        }
+        .campaign-discover-placeholder {
+          display: grid;
+          place-items: center;
+          color: #88001B;
+          font-size: 56px;
+          font-weight: 800;
+        }
+        .campaign-discover-copy {
+          padding: 18px 10px 0;
+        }
+        .campaign-discover-card h3 {
+          margin: 0;
+          color: #111;
+          font-family: 'DM Sans', sans-serif;
+          font-size: clamp(13px, 1.15vw, 18px);
+          line-height: 1.25;
+          font-weight: 800;
+          text-transform: uppercase;
+          overflow-wrap: anywhere;
+          transition: color .2s ease;
+        }
+        .campaign-discover-card strong {
+          display: block;
+          margin-top: 10px;
+          color: #111;
+          font-size: clamp(19px, 1.7vw, 29px);
+          line-height: 1.1;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+        .campaign-discover-card:hover .campaign-discover-media,
+        .campaign-discover-card:focus-visible .campaign-discover-media { border-color: #222; }
+        .campaign-discover-card:hover h3,
+        .campaign-discover-card:focus-visible h3 { color: #18c9c5; }
+        .campaign-discover-card:hover .campaign-discover-image,
+        .campaign-discover-card:focus-visible .campaign-discover-image { transform: scale(1.045); }
+
         .mobile-buy { display: none; }
+
+        @media (max-width: 900px) {
+          .campaign-discover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; }
+          .campaign-discover-section { padding: 34px 22px 40px; }
+        }
+        @media (max-width: 760px) {
+          .campaign-discover-section { margin-top: 36px; padding: 30px 16px 38px; }
+          .campaign-discover-heading { margin-bottom: 20px; font-size: 25px; }
+        }
+
+        @media (max-width: 560px) {
+          .campaign-discover-grid { gap: 20px 12px; }
+          .campaign-discover-media { border-radius: 12px; aspect-ratio: 1 / 1.05; }
+          .campaign-discover-kicker { top: 14px; left: 12px; max-width: calc(100% - 24px); font-size: 9px; letter-spacing: .7px; }
+          .campaign-discover-watermark { font-size: clamp(28px, 8vw, 48px); letter-spacing: -1px; }
+          .campaign-discover-image { width: 94%; height: 68%; margin-top: 18px; }
+          .campaign-discover-copy { padding: 12px 3px 0; }
+          .campaign-discover-card h3 { font-size: 11px; line-height: 1.3; }
+          .campaign-discover-card strong { margin-top: 7px; font-size: 18px; }
+        }
+        @media (max-width: 360px) {
+          .campaign-discover-grid { grid-template-columns: minmax(0, 1fr); }
+        }
 
         @media (max-width: 760px) {
           .campaign-header { padding: 15px 5%; }
           .brand-logo { font-size: 17px; }
-          .hero { padding: 58px 6% 52px; }
+          .hero { padding: 28px 6% 32px; }
+          .hero.has-image { min-height: 330px; padding: 38px 6%; }
+          .hero.split-hero { min-height: 300px; }
 
           .hero h1 {
             font-size: clamp(30px, 9vw, 43px);
           }
 
           .hero p { font-size: 14px; }
-          .main-content { padding: 38px 5%; }
+          .main-content { padding: 28px 5%; }
 
           .product-grid {
             grid-template-columns: 1fr;
@@ -1053,22 +1332,20 @@ export default function CampaignLandingClient({
 
       {/* HEADER */}
 
-      <header className="campaign-header">
-        <Link href="/" className="brand-logo">
-          STYLETECH BD
-        </Link>
-
-        <Link href="/track-order" className="header-link">
-          অর্ডার ট্র্যাক করুন
-        </Link>
-      </header>
+      <div className="announcement" style={{ background: '#88001B', color: '#ffffff' }}>
+        CASH ON DELIVERY ALL OVER BANGLADESH
+      </div>
+      <SiteHeader brandName={brandName} logoUrl={logoUrl} />
 
       {/* HERO SECTION */}
 
-      <section className="hero">
-        <div className="eyebrow">
-          STYLETECH BD · PREMIUM COLLECTION
-        </div>
+      <section className={`hero ${heroImageUrl ? 'has-image' : ''} ${heroStyle === 'SPLIT' ? 'split-hero' : ''} hero-${heroHeight.toLowerCase()} align-${heroAlignment.toLowerCase()} overlay-${heroOverlay.toLowerCase()}`}>
+        {heroImageUrl && (
+          <div className="hero-background" aria-hidden="true">
+            <img src={heroImageUrl} alt="" />
+          </div>
+        )}
+        {heroEyebrow && <div className="eyebrow">{heroEyebrow}</div>}
 
         <h1>{heroTitle}</h1>
 
@@ -1264,6 +1541,26 @@ export default function CampaignLandingClient({
               Cart-এ যোগ করুন
             </button>
 
+            {whatsappHref ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="action-button whatsapp-button"
+              >
+                ORDER ON WHATSAPP
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="action-button whatsapp-button"
+                disabled
+                title="Set NORASHA_WHATSAPP_NUMBER to enable WhatsApp orders"
+              >
+                ORDER ON WHATSAPP
+              </button>
+            )}
+
             {message && (
               <div className="message" role="status">
                 {message}
@@ -1332,7 +1629,7 @@ export default function CampaignLandingClient({
             </div>
 
             <div className="feature-card reveal reveal-delay-2">
-              <h3>StyleTech Promise</h3>
+              <h3>NORASHA Promise</h3>
               <p>
                 অর্ডারের আগে প্রয়োজনীয় তথ্য যাচাই করে নিন।
               </p>
@@ -1360,19 +1657,42 @@ export default function CampaignLandingClient({
         </div>
       </section>
 
+      {/* DISCOVER MORE / RELATED PRODUCTS */}
+      {relatedProducts.length > 0 && (
+        <section className="campaign-discover-section" aria-labelledby="campaign-discover-title">
+          <p className="campaign-discover-eyebrow">DISCOVER MORE</p>
+          <h2 id="campaign-discover-title" className="campaign-discover-heading">You May Also Like</h2>
+          <div className="campaign-discover-grid">
+            {relatedProducts.map((item) => (
+              <a key={item.id} href={`/product/${item.slug}`} className="campaign-discover-card">
+                <div className="campaign-discover-media">
+                  <span className="campaign-discover-kicker">NORASHA COLLECTION</span>
+                  <span className="campaign-discover-watermark" aria-hidden="true">NORASHA</span>
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.name} loading="lazy" className="campaign-discover-image" />
+                  ) : (
+                    <div className="campaign-discover-placeholder">N</div>
+                  )}
+                </div>
+                <div className="campaign-discover-copy">
+                  <h3>{item.name}</h3>
+                  <strong>{money(item.price)}</strong>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* FOOTER */}
 
-      <footer className="campaign-footer">
-        <strong>STYLETECH BD</strong>
-
-        <p>Premium Style. Everyday Comfort.</p>
-
-        <p>© 2026 StyleTech BD. All rights reserved.</p>
-
-        <Link href="/" className="header-link">
-          মূল ওয়েবসাইটে ফিরে যান
-        </Link>
-      </footer>
+      <SiteFooter
+        brandName={brandName}
+        logoUrl={logoUrl}
+        footerText={footerText}
+        contactEmail={contactEmail}
+        contactAddress={contactAddress}
+      />
 
       {/* SIZE GUIDE MODAL */}
 

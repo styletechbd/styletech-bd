@@ -64,6 +64,25 @@ export default async function CampaignLandingPage({
 
   const product = campaign.product;
 
+  const relatedProducts = await prisma.product.findMany({
+    where: {
+      brandId: brand.id,
+      isActive: true,
+      id: { not: product.id },
+      ...(product.categoryId ? { categoryId: product.categoryId } : {}),
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 4,
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      price: true,
+      imageUrl: true,
+      categoryId: true,
+    },
+  });
+
   const savedGalleryIds = getStringArray(
     campaign.content,
     'galleryImageIds'
@@ -91,6 +110,7 @@ export default async function CampaignLandingPage({
         slug: campaign.slug,
         content: campaign.content,
       }}
+      relatedProducts={relatedProducts}
       product={{
         id: product.id,
         name: product.name,
@@ -100,10 +120,16 @@ export default async function CampaignLandingPage({
         compareAtPrice: product.compareAtPrice,
         stock: product.stock,
         sku: product.sku,
-        categoryName: product.category?.name || 'StyleTech Collection',
+        categoryName: product.category?.name || 'NORASHA Collection',
         images,
         sizes: product.sizes.map((size) => size.value),
       }}
+      brandName="NORASHA"
+      logoUrl={brand.logoUrl}
+      footerText={brand.footerText || brand.tagline}
+      contactEmail={brand.contactEmail}
+      contactAddress={brand.contactAddress}
+      whatsappPhone={process.env.NORASHA_WHATSAPP_NUMBER || '8801601748748'}
     />
   );
 }
