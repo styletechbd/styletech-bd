@@ -1114,7 +1114,7 @@ export default function CampaignLandingClient({
 
       {/* HEADER */}
 
-      <div className="announcement">
+      <div className="announcement" style={{ background: '#88001B', color: '#ffffff' }}>
         CASH ON DELIVERY ALL OVER BANGLADESH
       </div>
       <SiteHeader brandName={brandName} logoUrl={logoUrl} />
