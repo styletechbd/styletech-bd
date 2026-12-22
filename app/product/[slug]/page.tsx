@@ -68,10 +68,10 @@ export default async function ProductDetailsPage({ params }: PageProps) {
         minHeight: '100vh',
         background: '#ffffff',
         color: '#171717',
-        padding: '0 5%',
+        padding: 0,
       }}
     >
-      <div className="announcement">
+      <div className="announcement" style={{ background: '#88001B', color: '#ffffff' }}>
         {brand.headerAnnouncement || 'CASH ON DELIVERY ALL OVER BANGLADESH'}
       </div>
       <SiteHeader brandName="NORASHA" logoUrl={brand.logoUrl} />
