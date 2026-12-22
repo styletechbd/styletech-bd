@@ -488,14 +488,14 @@ export function ProductPurchasePanel({
     ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
     : 0;
 
-  const normalizedWhatsApp = whatsappPhone.replace(/\\D/g, '').replace(/^0/, '880');
+  const normalizedWhatsApp = whatsappPhone.replace(/\D/g, '').replace(/^0/, '880');
   const whatsappMessage = [
     `Hello NORASHA, I would like to order: ${productName}`,
     `Price: Tk ${price}`,
     `Quantity: ${quantity}`,
     selectedSize ? `Size: ${selectedSize}` : '',
     `Product: https://norashalife.com/product/${productSlug}`,
-  ].filter(Boolean).join('\\n');
+  ].filter(Boolean).join('\n');
   const whatsappHref = normalizedWhatsApp
     ? `https://wa.me/${normalizedWhatsApp}?text=${encodeURIComponent(whatsappMessage)}`
     : '';
