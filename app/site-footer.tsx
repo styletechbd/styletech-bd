@@ -35,7 +35,7 @@ export default function SiteFooter({
       <p>{footerText || 'Style. Quality. Confidence.'}</p>
 
       {(contactEmail || contactAddress) && (
-        <div className="norasha-footer-contact">
+        <div className="norasha-footer-contact" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, margin: '18px 0' }}>
           {contactEmail ? (
             <p>
               Email: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
@@ -45,7 +45,7 @@ export default function SiteFooter({
         </div>
       )}
 
-      <div className="norasha-footer-links">
+      <div className="norasha-footer-links" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 25, margin: '28px 0' }}>
         <Link href="/#shop">SHOP</Link>
         <Link href="/track-order">TRACK ORDER</Link>
         <Link href="/#contact">CONTACT</Link>
