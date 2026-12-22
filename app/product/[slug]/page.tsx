@@ -158,8 +158,8 @@ export default async function ProductDetailsPage({ params }: PageProps) {
 
       {relatedProducts.length > 0 && (
         <section
+          className="norasha-related-section"
           aria-labelledby="related-products-title"
-          style={{ maxWidth: 1200, margin: '72px auto 0', padding: '35px 0', borderTop: '1px solid #eadde0' }}
         >
           <p style={{ color: '#A94E5D', fontSize: 11, fontWeight: 700, letterSpacing: 2 }}>
             DISCOVER MORE
@@ -170,28 +170,92 @@ export default async function ProductDetailsPage({ params }: PageProps) {
           >
             You May Also Like
           </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 18 }}>
+          <div className="norasha-related-grid">
             {relatedProducts.map((item) => (
               <Link
                 key={item.id}
                 href={`/product/${item.slug}`}
-                style={{ color: '#34292D', textDecoration: 'none', minWidth: 0 }}
+                className="norasha-related-card"
               >
                 {item.imageUrl ? (
                   <img
                     src={item.imageUrl}
                     alt={item.name}
                     loading="lazy"
-                    style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'contain', background: '#faf7f6', border: '1px solid #f0e6e8', borderRadius: 8 }}
+                    className="norasha-related-image"
                   />
                 ) : (
-                  <div style={{ width: '100%', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', background: '#faf7f6', color: '#88001B' }}>NORASHA</div>
+                  <div className="norasha-related-image norasha-related-placeholder">NORASHA</div>
                 )}
-                <h3 style={{ fontSize: 14, lineHeight: 1.5, margin: '12px 0 6px' }}>{item.name}</h3>
-                <strong style={{ color: '#88001B' }}>৳{item.price.toLocaleString('en-BD')}</strong>
+                <h3>{item.name}</h3>
+                <strong>৳{item.price.toLocaleString('en-BD')}</strong>
               </Link>
             ))}
           </div>
+          <style>{`
+            .norasha-related-section {
+              box-sizing: border-box;
+              width: min(100% - 40px, 1200px);
+              margin: 56px auto 0;
+              padding: 30px 0 36px;
+              border-top: 1px solid #eadde0;
+              overflow: hidden;
+            }
+            .norasha-related-grid {
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(140px, 190px));
+              justify-content: start;
+              gap: 18px;
+            }
+            .norasha-related-card {
+              display: block;
+              min-width: 0;
+              width: 100%;
+              max-width: 190px;
+              color: #34292D;
+              text-decoration: none;
+            }
+            .norasha-related-image {
+              display: block;
+              box-sizing: border-box;
+              width: 100%;
+              height: 180px;
+              object-fit: contain;
+              background: #faf7f6;
+              border: 1px solid #f0e6e8;
+              border-radius: 8px;
+            }
+            .norasha-related-placeholder {
+              display: grid;
+              place-items: center;
+              color: #88001B;
+            }
+            .norasha-related-card h3 {
+              font-size: 13px;
+              line-height: 1.45;
+              margin: 9px 0 5px;
+              overflow-wrap: anywhere;
+            }
+            .norasha-related-card strong { color: #88001B; font-size: 14px; }
+            @media (max-width: 600px) {
+              .norasha-related-section {
+                width: calc(100% - 28px);
+                margin-top: 38px;
+                padding: 24px 0 28px;
+              }
+              .norasha-related-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+              }
+              .norasha-related-card { max-width: none; }
+              .norasha-related-image { height: 148px; }
+              .norasha-related-card h3 { font-size: 12px; }
+            }
+            @media (max-width: 350px) {
+              .norasha-related-grid { gap: 9px; }
+              .norasha-related-image { height: 132px; }
+            }
+          `}</style>
         </section>
       )}
 
