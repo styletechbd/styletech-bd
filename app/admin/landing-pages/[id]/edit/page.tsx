@@ -305,7 +305,7 @@ export default async function EditLandingPage({ params }: PageProps) {
               <label htmlFor="heroStyle" style={labelStyle}>Hero Banner Style</label>
               <select id="heroStyle" name="heroStyle" defaultValue={getString(content, 'heroStyle') || 'IMAGE_BACKGROUND'} style={inputStyle}>
                 <option value="IMAGE_BACKGROUND">Full-width Image Banner</option>
-                <option value="SPLIT">Image with Text Layout</option>
+                <option value="SPLIT">Left-aligned Image Banner</option>
               </select>
             </div>
             <div>
