@@ -3,6 +3,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import SiteHeader from '@/app/site-header';
+import SiteFooter from '@/app/site-footer';
 
 type CampaignData = {
   id: string;
@@ -28,6 +30,12 @@ type ProductData = {
 type Props = {
   campaign: CampaignData;
   product: ProductData;
+  brandName: string;
+  logoUrl?: string | null;
+  footerText?: string | null;
+  contactEmail?: string | null;
+  contactAddress?: string | null;
+  whatsappPhone: string;
 };
 
 type CartItem = {
@@ -64,6 +72,12 @@ function money(value: number) {
 export default function CampaignLandingClient({
   campaign,
   product,
+  brandName,
+  logoUrl,
+  footerText,
+  contactEmail,
+  contactAddress,
+  whatsappPhone,
 }: Props) {
   const content = useMemo(
     () => readContent(campaign.content),
@@ -96,6 +110,18 @@ export default function CampaignLandingClient({
   const [message, setMessage] = useState('');
 
   const selectedImage = images[activeImage] || '';
+
+  const normalizedWhatsApp = whatsappPhone.replace(/\\D/g, '').replace(/^0/, '880');
+  const whatsappMessage = [
+    `Hello NORASHA, I would like to order: ${product.name}`,
+    `Price: Tk ${product.price}`,
+    `Quantity: ${quantity}`,
+    selectedSize ? `Size: ${selectedSize}` : '',
+    `Product: https://norashalife.com/campaign/${campaign.slug}`,
+  ].filter(Boolean).join('\\n');
+  const whatsappHref = normalizedWhatsApp
+    ? `https://wa.me/${normalizedWhatsApp}?text=${encodeURIComponent(whatsappMessage)}`
+    : '';
 
   // Discount calculation
   const hasDiscount =
@@ -254,7 +280,7 @@ export default function CampaignLandingClient({
           margin: 0;
           background: #fff;
           color: #171717;
-          font-family: Arial, Helvetica, sans-serif;
+          font-family: 'DM Sans', sans-serif;
         }
 
         button,
@@ -263,9 +289,44 @@ export default function CampaignLandingClient({
         }
 
         .campaign-page {
-          --luxury-red: #b51f32;
-          --luxury-red-dark: #94182a;
-          --luxury-gold: #b69a67;
+          font-family: 'DM Sans', sans-serif;
+        }
+
+        .campaign-page h1,
+        .campaign-page h2,
+        .campaign-page h3 {
+          font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        .campaign-page .whatsapp-button {
+          display: flex;
+          width: 100%;
+          min-height: 50px;
+          align-items: center;
+          justify-content: center;
+          margin-top: 10px;
+          background: #159B68;
+          color: #fff;
+          border: 1px solid #159B68;
+          border-radius: 7px;
+          font-family: 'DM Sans', sans-serif;
+          font-size: 13px;
+          font-weight: 800;
+          text-decoration: none;
+          cursor: pointer;
+        }
+
+        .campaign-page .whatsapp-button:disabled {
+          background: #e7e1e2;
+          border-color: #e0d5d8;
+          color: #776b6e;
+          cursor: not-allowed;
+        }
+
+        .campaign-page {
+          --luxury-red: #88001B;
+          --luxury-red-dark: #6f0016;
+          --luxury-gold: #A94E5D;
           --luxury-border: #ededed;
           --luxury-muted: #777;
 
@@ -580,7 +641,7 @@ export default function CampaignLandingClient({
           display: inline-block;
           margin-left: 10px;
           padding: 6px 10px;
-          background: #b51f32;
+          background: #88001B;
           color: #fff;
           border-radius: 5px;
           font-size: 12px;
@@ -1053,21 +1114,16 @@ export default function CampaignLandingClient({
 
       {/* HEADER */}
 
-      <header className="campaign-header">
-        <Link href="/" className="brand-logo">
-          STYLETECH BD
-        </Link>
-
-        <Link href="/track-order" className="header-link">
-          অর্ডার ট্র্যাক করুন
-        </Link>
-      </header>
+      <div className="announcement">
+        CASH ON DELIVERY ALL OVER BANGLADESH
+      </div>
+      <SiteHeader brandName={brandName} logoUrl={logoUrl} />
 
       {/* HERO SECTION */}
 
       <section className="hero">
         <div className="eyebrow">
-          STYLETECH BD · PREMIUM COLLECTION
+          NORASHA · PREMIUM COLLECTION
         </div>
 
         <h1>{heroTitle}</h1>
@@ -1264,6 +1320,26 @@ export default function CampaignLandingClient({
               Cart-এ যোগ করুন
             </button>
 
+            {whatsappHref ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="action-button whatsapp-button"
+              >
+                ORDER ON WHATSAPP
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="action-button whatsapp-button"
+                disabled
+                title="Set NORASHA_WHATSAPP_NUMBER to enable WhatsApp orders"
+              >
+                ORDER ON WHATSAPP
+              </button>
+            )}
+
             {message && (
               <div className="message" role="status">
                 {message}
@@ -1332,7 +1408,7 @@ export default function CampaignLandingClient({
             </div>
 
             <div className="feature-card reveal reveal-delay-2">
-              <h3>StyleTech Promise</h3>
+              <h3>NORASHA Promise</h3>
               <p>
                 অর্ডারের আগে প্রয়োজনীয় তথ্য যাচাই করে নিন।
               </p>
@@ -1362,17 +1438,13 @@ export default function CampaignLandingClient({
 
       {/* FOOTER */}
 
-      <footer className="campaign-footer">
-        <strong>STYLETECH BD</strong>
-
-        <p>Premium Style. Everyday Comfort.</p>
-
-        <p>© 2026 StyleTech BD. All rights reserved.</p>
-
-        <Link href="/" className="header-link">
-          মূল ওয়েবসাইটে ফিরে যান
-        </Link>
-      </footer>
+      <SiteFooter
+        brandName={brandName}
+        logoUrl={logoUrl}
+        footerText={footerText}
+        contactEmail={contactEmail}
+        contactAddress={contactAddress}
+      />
 
       {/* SIZE GUIDE MODAL */}
 
