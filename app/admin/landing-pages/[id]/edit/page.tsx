@@ -98,6 +98,8 @@ export default async function EditLandingPage({ params }: PageProps) {
     ? content.productDetails
     : null;
 
+  const heroImageUrl = getString(content, 'heroImageUrl');
+
   const sizeGuide = (
     content &&
     typeof content === 'object' &&
@@ -293,6 +295,19 @@ export default async function EditLandingPage({ params }: PageProps) {
               />
             </div>
 
+            <div style={{ marginBottom: '20px' }}>
+              <label htmlFor="heroImage" style={labelStyle}>Hero Banner Image / ব্যানার ছবি</label>
+              {heroImageUrl && <img src={heroImageUrl} alt="Current campaign hero banner" style={{ display: 'block', width: '100%', maxHeight: '220px', objectFit: 'cover', borderRadius: '10px', marginBottom: '12px' }} />}
+              <input id="heroImage" name="heroImage" type="file" accept="image/jpeg,image/png,image/webp" style={inputStyle} />
+              <p style={{ color: '#999', fontSize: '12px', margin: '8px 0 0' }}>JPG, PNG বা WEBP · সর্বোচ্চ ৫ MB। নতুন ছবি আপলোড করলে আগের ব্যানার বদলে যাবে।</p>
+            </div>
+            <div style={{ marginBottom: '20px' }}>
+              <label htmlFor="heroStyle" style={labelStyle}>Hero Banner Style</label>
+              <select id="heroStyle" name="heroStyle" defaultValue={getString(content, 'heroStyle') || 'IMAGE_BACKGROUND'} style={inputStyle}>
+                <option value="IMAGE_BACKGROUND">Full-width Image Banner</option>
+                <option value="SPLIT">Image with Text Layout</option>
+              </select>
+            </div>
             <div>
               <label htmlFor="buttonText" style={labelStyle}>
                 Order Button Text
