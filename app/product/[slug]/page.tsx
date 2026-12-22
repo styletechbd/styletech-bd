@@ -101,27 +101,9 @@ export default async function ProductDetailsPage({ params }: PageProps) {
       </nav>
 
       {/* Product Layout */}
-      <section
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          alignItems: 'flex-start',
-          justifyContent: 'center',
-          gap: 45,
-          width: '100%',
-          maxWidth: 1200,
-          margin: '40px auto 0',
-        }}
-      >
+      <section className="norasha-product-layout">
         {/* Left: Product Gallery */}
-        <div
-          style={{
-            flex: '1 1 450px',
-            minWidth: 0,
-            maxWidth: 560,
-          }}
-        >
+        <div className="norasha-product-column">
           <ProductGallery
             images={images}
             productName={product.name}
@@ -129,13 +111,7 @@ export default async function ProductDetailsPage({ params }: PageProps) {
         </div>
 
         {/* Right: Product Details */}
-        <div
-          style={{
-            flex: '1 1 400px',
-            minWidth: 0,
-            maxWidth: 560,
-          }}
-        >
+        <div className="norasha-product-column">
           <ProductPurchasePanel
             productName={product.name}
             productId={product.id}
@@ -185,75 +161,112 @@ export default async function ProductDetailsPage({ params }: PageProps) {
                     className="norasha-related-image"
                   />
                 ) : (
-                  <div className="norasha-related-image norasha-related-placeholder">NORASHA</div>
+                  <div className="norasha-related-image norasha-related-placeholder">N</div>
                 )}
-                <h3>{item.name}</h3>
-                <strong>৳{item.price.toLocaleString('en-BD')}</strong>
+                <div className="norasha-related-copy">
+                  <h3>{item.name}</h3>
+                  <strong>৳{item.price.toLocaleString('en-BD')}</strong>
+                </div>
               </Link>
             ))}
           </div>
           <style>{`
+            .norasha-product-layout {
+              display: grid;
+              grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+              align-items: start;
+              gap: 38px;
+              width: min(100% - 40px, 1200px);
+              margin: 30px auto 0;
+            }
+            .norasha-product-column { min-width: 0; width: 100%; }
             .norasha-related-section {
               box-sizing: border-box;
               width: min(100% - 40px, 1200px);
-              margin: 56px auto 0;
-              padding: 30px 0 36px;
+              margin: 54px auto 0;
+              padding: 28px 0 34px;
               border-top: 1px solid #eadde0;
-              overflow: hidden;
             }
             .norasha-related-grid {
               display: grid;
-              grid-template-columns: repeat(auto-fit, minmax(140px, 190px));
-              justify-content: start;
-              gap: 18px;
+              grid-template-columns: repeat(3, minmax(0, 1fr));
+              gap: 18px 22px;
             }
             .norasha-related-card {
-              display: block;
+              display: flex;
+              align-items: center;
+              gap: 12px;
               min-width: 0;
-              width: 100%;
-              max-width: 190px;
+              padding: 9px;
               color: #34292D;
               text-decoration: none;
+              border: 1px solid #f0e6e8;
+              border-radius: 7px;
+              background: #fff;
+              transition: border-color .2s ease, transform .2s ease;
+            }
+            .norasha-related-card:hover {
+              border-color: #A94E5D;
+              transform: translateY(-2px);
             }
             .norasha-related-image {
               display: block;
-              box-sizing: border-box;
-              width: 100%;
-              height: 180px;
+              flex: 0 0 70px;
+              width: 70px;
+              height: 70px;
               object-fit: contain;
               background: #faf7f6;
-              border: 1px solid #f0e6e8;
-              border-radius: 8px;
+              border-radius: 5px;
             }
             .norasha-related-placeholder {
               display: grid;
               place-items: center;
               color: #88001B;
+              font-weight: 700;
             }
+            .norasha-related-copy { min-width: 0; }
             .norasha-related-card h3 {
-              font-size: 13px;
-              line-height: 1.45;
-              margin: 9px 0 5px;
+              margin: 0 0 6px;
+              font-size: 12px;
+              line-height: 1.4;
+              font-weight: 600;
               overflow-wrap: anywhere;
             }
-            .norasha-related-card strong { color: #88001B; font-size: 14px; }
-            @media (max-width: 600px) {
+            .norasha-related-card strong {
+              color: #88001B;
+              font-size: 13px;
+              white-space: nowrap;
+            }
+            @media (max-width: 768px) {
+              .norasha-product-layout {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 24px;
+                width: calc(100% - 28px);
+                margin-top: 18px;
+              }
               .norasha-related-section {
                 width: calc(100% - 28px);
-                margin-top: 38px;
-                padding: 24px 0 28px;
+                margin-top: 34px;
+                padding: 22px 0 26px;
               }
               .norasha-related-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 12px;
+                gap: 10px;
               }
-              .norasha-related-card { max-width: none; }
-              .norasha-related-image { height: 148px; }
-              .norasha-related-card h3 { font-size: 12px; }
+              .norasha-related-card {
+                gap: 8px;
+                padding: 7px;
+              }
+              .norasha-related-image {
+                flex-basis: 58px;
+                width: 58px;
+                height: 58px;
+              }
+              .norasha-related-card h3 { font-size: 11px; }
+              .norasha-related-card strong { font-size: 12px; }
             }
-            @media (max-width: 350px) {
-              .norasha-related-grid { gap: 9px; }
-              .norasha-related-image { height: 132px; }
+            @media (max-width: 360px) {
+              .norasha-related-grid { grid-template-columns: minmax(0, 1fr); }
             }
           `}</style>
         </section>
