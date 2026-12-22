@@ -1151,7 +1151,12 @@ export default function CampaignLandingClient({
 
       {/* HERO SECTION */}
 
-      <section className="hero">
+      <section className={`hero ${heroImageUrl ? 'has-image' : ''} ${heroStyle === 'SPLIT' ? 'split-hero' : ''}`}>
+        {heroImageUrl && (
+          <div className="hero-background" aria-hidden="true">
+            <img src={heroImageUrl} alt="" />
+          </div>
+        )}
         <div className="eyebrow">
           NORASHA · PREMIUM COLLECTION
         </div>
