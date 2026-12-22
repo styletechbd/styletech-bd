@@ -1,8 +1,9 @@
 
-import CartLink from '@/app/cart/cart-link';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import SiteHeader from '@/app/site-header';
+import SiteFooter from '@/app/site-footer';
 import ProductGallery, { ProductPurchasePanel } from './product-gallery';
 
 export const dynamic = 'force-dynamic';
@@ -48,6 +49,19 @@ export default async function ProductDetailsPage({ params }: PageProps) {
 
   const sizes = product.sizes.map((size) => size.value);
 
+  const relatedProducts = await prisma.product.findMany({
+    where: {
+      brandId: brand.id,
+      isActive: true,
+      id: { not: product.id },
+      ...(product.categoryId ? { categoryId: product.categoryId } : {}),
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 4,
+  });
+
+  const whatsappPhone = process.env.NORASHA_WHATSAPP_NUMBER || '';
+
   return (
     <main
       style={{
@@ -57,78 +71,10 @@ export default async function ProductDetailsPage({ params }: PageProps) {
         padding: '0 5%',
       }}
     >
-      {/* Header */}
-      <header
-        style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 1000,
-          marginLeft: '-5%',
-          marginRight: '-5%',
-          padding: '18px 5%',
-          background: '#ffffff',
-          borderBottom: '1px solid #eeeeee',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 15,
-          flexWrap: 'wrap',
-          boxShadow: '0 3px 12px rgba(0,0,0,0.04)',
-        }}
-      >
-        <div>
-          <Link
-            href="/"
-            style={{
-              color: '#171717',
-              textDecoration: 'none',
-              letterSpacing: 2,
-              fontWeight: 800,
-            }}
-          >
-            STYLETECH BD
-          </Link>
-
-          <p
-            style={{
-              color: '#777777',
-              fontSize: 12,
-              margin: '7px 0 0',
-            }}
-          >
-            <Link href="/" style={{ color: '#a6813f' }}>
-              Home
-            </Link>
-            {' / '}
-            {product.category?.name || 'Products'}
-            {' / '}
-            {product.name}
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 20,
-          }}
-        >
-          <Link
-            href="/track-order"
-            style={{
-              color: '#171717',
-              textDecoration: 'none',
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: 1,
-            }}
-          >
-            TRACK ORDER
-          </Link>
-
-          <CartLink />
-        </div>
-      </header>
+      <div className="announcement">
+        {brand.headerAnnouncement || 'CASH ON DELIVERY ALL OVER BANGLADESH'}
+      </div>
+      <SiteHeader brandName="NORASHA" logoUrl={brand.logoUrl} />
 
       {/* Product Layout */}
       <section
@@ -181,36 +127,57 @@ export default async function ProductDetailsPage({ params }: PageProps) {
               'এই প্রোডাক্ট সম্পর্কে বিস্তারিত তথ্য শীঘ্রই যুক্ত করা হবে।'
             }
             sku={product.sku || 'Not available'}
+            whatsappPhone={whatsappPhone}
           />
         </div>
       </section>
 
-      {/* Footer */}
-      <footer
-        style={{
-          textAlign: 'center',
-          color: '#777777',
-          borderTop: '1px solid #eeeeee',
-          marginTop: 80,
-          padding: '25px 0',
-          fontSize: 12,
-        }}
-      >
-        <p>© 2026 STYLETECH BD</p>
-
-        <Link
-          href="/track-order"
-          style={{
-            display: 'inline-block',
-            marginTop: 10,
-            color: '#a6813f',
-            textDecoration: 'none',
-            fontWeight: 700,
-          }}
+      {relatedProducts.length > 0 && (
+        <section
+          aria-labelledby="related-products-title"
+          style={{ maxWidth: 1200, margin: '72px auto 0', padding: '35px 0', borderTop: '1px solid #eadde0' }}
         >
-          TRACK ORDER
-        </Link>
-      </footer>
+          <p style={{ color: '#A94E5D', fontSize: 11, fontWeight: 700, letterSpacing: 2 }}>
+            DISCOVER MORE
+          </p>
+          <h2
+            id="related-products-title"
+            style={{ color: '#34292D', fontFamily: 'Playfair Display, Georgia, serif', fontSize: 'clamp(25px, 3vw, 34px)', margin: '8px 0 24px' }}
+          >
+            You May Also Like
+          </h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 18 }}>
+            {relatedProducts.map((item) => (
+              <Link
+                key={item.id}
+                href={`/product/${item.slug}`}
+                style={{ color: '#34292D', textDecoration: 'none', minWidth: 0 }}
+              >
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    loading="lazy"
+                    style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'contain', background: '#faf7f6', border: '1px solid #f0e6e8', borderRadius: 8 }}
+                  />
+                ) : (
+                  <div style={{ width: '100%', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', background: '#faf7f6', color: '#88001B' }}>NORASHA</div>
+                )}
+                <h3 style={{ fontSize: 14, lineHeight: 1.5, margin: '12px 0 6px' }}>{item.name}</h3>
+                <strong style={{ color: '#88001B' }}>৳{item.price.toLocaleString('en-BD')}</strong>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <SiteFooter
+        brandName="NORASHA"
+        logoUrl={brand.logoUrl}
+        footerText={brand.footerText || brand.tagline}
+        contactEmail={brand.contactEmail}
+        contactAddress={brand.contactAddress}
+      />
     </main>
   );
 }
