@@ -22,6 +22,7 @@ type ProductPurchasePanelProps = {
   categoryName: string;
   description: string | null;
   sku: string | null;
+  whatsappPhone: string;
 };
 
 type CartItem = {
@@ -35,7 +36,7 @@ type CartItem = {
   stock: number;
 };
 
-const gold = '#c9a45d';
+const gold = '#88001B';
 const cream = '#171717';
 const lightGlass = 'rgba(255, 255, 255, 0.72)';
 
@@ -469,6 +470,7 @@ export function ProductPurchasePanel({
   categoryName,
   description,
   sku,
+  whatsappPhone,
 }: ProductPurchasePanelProps) {
   const router = useRouter();
 
@@ -485,6 +487,18 @@ export function ProductPurchasePanel({
   const discountPercent = hasDiscount
     ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
     : 0;
+
+  const normalizedWhatsApp = whatsappPhone.replace(/\\D/g, '').replace(/^0/, '880');
+  const whatsappMessage = [
+    `Hello NORASHA, I would like to order: ${productName}`,
+    `Price: Tk ${price}`,
+    `Quantity: ${quantity}`,
+    selectedSize ? `Size: ${selectedSize}` : '',
+    `Product: https://norashalife.com/product/${productSlug}`,
+  ].filter(Boolean).join('\\n');
+  const whatsappHref = normalizedWhatsApp
+    ? `https://wa.me/${normalizedWhatsApp}?text=${encodeURIComponent(whatsappMessage)}`
+    : '';
 
   async function addProduct(goToCheckout: boolean) {
     if (actionLoading) return;
@@ -651,7 +665,7 @@ export function ProductPurchasePanel({
 
       <div
         style={{
-          borderTop: '1px solid #383838',
+          borderTop: '1px solid #eadde0',
           margin: '23px 0',
         }}
       />
@@ -665,7 +679,7 @@ export function ProductPurchasePanel({
 
           <p
             style={{
-              color: '#aaa',
+              color: '#6d6264',
               fontSize: 13,
               lineHeight: 1.8,
               whiteSpace: 'pre-line',
@@ -718,10 +732,10 @@ export function ProductPurchasePanel({
                     cursor: 'pointer',
                     fontWeight: 700,
                     color: '#171717',
-                    background: selected ? '#e8d7b5' : lightGlass,
+                    background: selected ? '#f6e8eb' : lightGlass,
                     border: selected
                       ? `2px solid ${gold}`
-                      : '1px solid #51442d',
+                      : '1px solid #d8c4c9',
                   }}
                 >
                   {size}
@@ -850,6 +864,54 @@ export function ProductPurchasePanel({
         </button>
       </div>
 
+      <div style={{ marginTop: 10 }}>
+        {whatsappHref ? (
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'flex',
+              width: '100%',
+              minHeight: 50,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 9,
+              padding: '14px 12px',
+              background: '#159B68',
+              color: '#fff',
+              border: '1px solid #159B68',
+              borderRadius: 5,
+              fontWeight: 800,
+              fontSize: 12,
+              textDecoration: 'none',
+            }}
+          >
+            ORDER ON WHATSAPP
+          </a>
+        ) : (
+          <button
+            type="button"
+            disabled
+            title="Set NORASHA_WHATSAPP_NUMBER to enable WhatsApp orders"
+            style={{
+              width: '100%',
+              minHeight: 50,
+              padding: '14px 12px',
+              background: '#e7e1e2',
+              color: '#776b6e',
+              border: '1px solid #e0d5d8',
+              borderRadius: 5,
+              fontWeight: 800,
+              fontSize: 12,
+              cursor: 'not-allowed',
+            }}
+          >
+            ORDER ON WHATSAPP
+          </button>
+        )}
+      </div>
+
       <style jsx>{`
         .purchase-loading {
           display: inline-flex;
@@ -892,7 +954,7 @@ export function ProductPurchasePanel({
       <div
         style={{
           borderTop: '1px solid #383838',
-          borderBottom: '1px solid #383838',
+          borderBottom: '1px solid #eadde0',
           padding: '20px 0',
           marginTop: 25,
         }}
