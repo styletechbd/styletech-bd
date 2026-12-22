@@ -60,7 +60,7 @@ export default async function ProductDetailsPage({ params }: PageProps) {
     take: 4,
   });
 
-  const whatsappPhone = process.env.NORASHA_WHATSAPP_NUMBER || '';
+  const whatsappPhone = process.env.NORASHA_WHATSAPP_NUMBER || '8801601748748';
 
   return (
     <main
