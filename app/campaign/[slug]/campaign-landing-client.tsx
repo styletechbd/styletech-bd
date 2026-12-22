@@ -347,7 +347,9 @@ export default function CampaignLandingClient({
           --luxury-muted: #777;
 
           min-height: 100vh;
-          overflow: hidden;
+          /* Keep the shared homepage header sticky to the viewport while allowing
+             campaign sections to render without horizontal overflow. */
+          overflow-x: clip;
           background: #fff;
           color: #171717;
         }
