@@ -18,6 +18,10 @@ export async function saveCampaignContent(formData: FormData) {
   const heroSubtitle = String(formData.get('heroSubtitle') || '').trim();
   const buttonText = String(formData.get('buttonText') || '').trim();
   const heroStyle = String(formData.get('heroStyle') || 'IMAGE_BACKGROUND');
+  const heroEyebrow = String(formData.get('heroEyebrow') || '').trim();
+  const heroAlignment = String(formData.get('heroAlignment') || 'CENTER');
+  const heroHeight = String(formData.get('heroHeight') || 'STANDARD');
+  const heroOverlay = String(formData.get('heroOverlay') || 'MEDIUM');
 
   const material = String(formData.get('material') || '').trim();
   const design = String(formData.get('design') || '').trim();
@@ -41,13 +45,15 @@ export async function saveCampaignContent(formData: FormData) {
     throw new Error('Campaign name must be between 3 and 100 characters.');
   }
 
-  if (!['IMAGE_BACKGROUND', 'SPLIT'].includes(heroStyle)) {
-    throw new Error('Invalid hero banner style.');
-  }
+  if (!['IMAGE_BACKGROUND', 'SPLIT'].includes(heroStyle)) throw new Error('Invalid hero banner style.');
+  if (!['CENTER', 'LEFT'].includes(heroAlignment)) throw new Error('Invalid hero text alignment.');
+  if (!['COMPACT', 'STANDARD', 'TALL'].includes(heroHeight)) throw new Error('Invalid hero banner height.');
+  if (!['LIGHT', 'MEDIUM', 'DARK'].includes(heroOverlay)) throw new Error('Invalid hero image overlay.');
 
   const textFields = [
     heroTitle,
     heroSubtitle,
+    heroEyebrow,
     buttonText,
     material,
     design,
@@ -124,6 +130,10 @@ export async function saveCampaignContent(formData: FormData) {
         version: 1,
         heroTitle,
         heroSubtitle,
+        heroEyebrow,
+        heroAlignment,
+        heroHeight,
+        heroOverlay,
         buttonText,
         heroImageUrl,
         heroStyle,
