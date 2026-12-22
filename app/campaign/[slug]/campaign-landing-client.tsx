@@ -26,9 +26,19 @@ type ProductData = {
   sizes: string[];
 };
 
+type RelatedProductData = {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  imageUrl: string | null;
+  categoryId: string | null;
+};
+
 type Props = {
   campaign: CampaignData;
   product: ProductData;
+  relatedProducts: RelatedProductData[];
   brandName: string;
   logoUrl?: string | null;
   footerText?: string | null;
@@ -71,6 +81,7 @@ function money(value: number) {
 export default function CampaignLandingClient({
   campaign,
   product,
+  relatedProducts,
   brandName,
   logoUrl,
   footerText,
@@ -1053,7 +1064,159 @@ export default function CampaignLandingClient({
           box-shadow: 0 20px 70px rgba(0,0,0,.2);
         }
 
+        .campaign-discover-section {
+          box-sizing: border-box;
+          width: 100%;
+          margin: 58px auto 0;
+          padding: 42px max(24px, calc((100% - 1650px) / 2)) 48px;
+          border-top: 1px solid #ededed;
+          background: #fff;
+          background-image: radial-gradient(#e8e8e8 1.35px, transparent 1.35px);
+          background-size: 48px 48px;
+        }
+        .campaign-discover-eyebrow {
+          max-width: 1650px;
+          margin: 0 auto 8px;
+          color: #A94E5D;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 2px;
+        }
+        .campaign-discover-heading {
+          max-width: 1650px;
+          margin: 0 auto 30px;
+          color: #34292D;
+          font-family: 'Playfair Display', Georgia, serif;
+          font-size: clamp(25px, 3vw, 34px);
+          line-height: 1.2;
+        }
+        .campaign-discover-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 28px 34px;
+          max-width: 1650px;
+          margin: 0 auto;
+        }
+        .campaign-discover-card {
+          display: block;
+          min-width: 0;
+          color: #171717;
+          text-decoration: none;
+        }
+        .campaign-discover-media {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          aspect-ratio: 1 / 1.08;
+          overflow: hidden;
+          border: 1px solid transparent;
+          border-radius: 20px;
+          background: #f0f0f2;
+          transition: border-color .2s ease;
+        }
+        .campaign-discover-kicker {
+          position: absolute;
+          z-index: 2;
+          top: 28px;
+          left: 24px;
+          max-width: calc(100% - 48px);
+          overflow: hidden;
+          color: #151515;
+          font-size: 12px;
+          font-weight: 800;
+          line-height: 1.3;
+          letter-spacing: 1.1px;
+          text-overflow: ellipsis;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+        .campaign-discover-watermark {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          color: rgba(20,20,20,.10);
+          font-size: clamp(34px, 5vw, 92px);
+          line-height: 1;
+          font-weight: 900;
+          letter-spacing: -3px;
+          transform: translate(-50%,-50%);
+          white-space: nowrap;
+          pointer-events: none;
+        }
+        .campaign-discover-image {
+          position: relative;
+          z-index: 1;
+          display: block;
+          width: 92%;
+          height: 72%;
+          margin-top: 24px;
+          object-fit: contain;
+          mix-blend-mode: multiply;
+          transition: transform .28s ease;
+        }
+        .campaign-discover-placeholder {
+          display: grid;
+          place-items: center;
+          color: #88001B;
+          font-size: 56px;
+          font-weight: 800;
+        }
+        .campaign-discover-copy {
+          padding: 18px 10px 0;
+        }
+        .campaign-discover-card h3 {
+          margin: 0;
+          color: #111;
+          font-family: 'DM Sans', sans-serif;
+          font-size: clamp(13px, 1.15vw, 18px);
+          line-height: 1.25;
+          font-weight: 800;
+          text-transform: uppercase;
+          overflow-wrap: anywhere;
+          transition: color .2s ease;
+        }
+        .campaign-discover-card strong {
+          display: block;
+          margin-top: 10px;
+          color: #111;
+          font-size: clamp(19px, 1.7vw, 29px);
+          line-height: 1.1;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+        .campaign-discover-card:hover .campaign-discover-media,
+        .campaign-discover-card:focus-visible .campaign-discover-media { border-color: #222; }
+        .campaign-discover-card:hover h3,
+        .campaign-discover-card:focus-visible h3 { color: #18c9c5; }
+        .campaign-discover-card:hover .campaign-discover-image,
+        .campaign-discover-card:focus-visible .campaign-discover-image { transform: scale(1.045); }
+
         .mobile-buy { display: none; }
+
+        @media (max-width: 900px) {
+          .campaign-discover-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; }
+          .campaign-discover-section { padding: 34px 22px 40px; }
+        }
+        @media (max-width: 760px) {
+          .campaign-discover-section { margin-top: 36px; padding: 30px 16px 38px; }
+          .campaign-discover-heading { margin-bottom: 20px; font-size: 25px; }
+        }
+
+        @media (max-width: 560px) {
+          .campaign-discover-grid { gap: 20px 12px; }
+          .campaign-discover-media { border-radius: 12px; aspect-ratio: 1 / 1.05; }
+          .campaign-discover-kicker { top: 14px; left: 12px; max-width: calc(100% - 24px); font-size: 9px; letter-spacing: .7px; }
+          .campaign-discover-watermark { font-size: clamp(28px, 8vw, 48px); letter-spacing: -1px; }
+          .campaign-discover-image { width: 94%; height: 68%; margin-top: 18px; }
+          .campaign-discover-copy { padding: 12px 3px 0; }
+          .campaign-discover-card h3 { font-size: 11px; line-height: 1.3; }
+          .campaign-discover-card strong { margin-top: 7px; font-size: 18px; }
+        }
+        @media (max-width: 360px) {
+          .campaign-discover-grid { grid-template-columns: minmax(0, 1fr); }
+        }
 
         @media (max-width: 760px) {
           .campaign-header { padding: 15px 5%; }
@@ -1480,6 +1643,33 @@ export default function CampaignLandingClient({
           <span>প্রয়োজনে আমাদের সঙ্গে যোগাযোগ করুন</span>
         </div>
       </section>
+
+      {/* DISCOVER MORE / RELATED PRODUCTS */}
+      {relatedProducts.length > 0 && (
+        <section className="campaign-discover-section" aria-labelledby="campaign-discover-title">
+          <p className="campaign-discover-eyebrow">DISCOVER MORE</p>
+          <h2 id="campaign-discover-title" className="campaign-discover-heading">You May Also Like</h2>
+          <div className="campaign-discover-grid">
+            {relatedProducts.map((item) => (
+              <a key={item.id} href={`/product/${item.slug}`} className="campaign-discover-card">
+                <div className="campaign-discover-media">
+                  <span className="campaign-discover-kicker">NORASHA COLLECTION</span>
+                  <span className="campaign-discover-watermark" aria-hidden="true">NORASHA</span>
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.name} loading="lazy" className="campaign-discover-image" />
+                  ) : (
+                    <div className="campaign-discover-placeholder">N</div>
+                  )}
+                </div>
+                <div className="campaign-discover-copy">
+                  <h3>{item.name}</h3>
+                  <strong>{money(item.price)}</strong>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FOOTER */}
 
