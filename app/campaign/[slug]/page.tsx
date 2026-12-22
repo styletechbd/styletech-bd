@@ -100,10 +100,16 @@ export default async function CampaignLandingPage({
         compareAtPrice: product.compareAtPrice,
         stock: product.stock,
         sku: product.sku,
-        categoryName: product.category?.name || 'StyleTech Collection',
+        categoryName: product.category?.name || 'NORASHA Collection',
         images,
         sizes: product.sizes.map((size) => size.value),
       }}
+      brandName="NORASHA"
+      logoUrl={brand.logoUrl}
+      footerText={brand.footerText || brand.tagline}
+      contactEmail={brand.contactEmail}
+      contactAddress={brand.contactAddress}
+      whatsappPhone={process.env.NORASHA_WHATSAPP_NUMBER || ''}
     />
   );
 }
