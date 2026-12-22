@@ -94,6 +94,10 @@ export default function CampaignLandingClient({
     content.buttonText || 'এখনই অর্ডার করুন';
   const heroImageUrl = typeof content.heroImageUrl === 'string' ? content.heroImageUrl : '';
   const heroStyle = content.heroStyle === 'SPLIT' ? 'SPLIT' : 'IMAGE_BACKGROUND';
+  const heroEyebrow = typeof content.heroEyebrow === 'string' ? content.heroEyebrow : 'NORASHA · PREMIUM COLLECTION';
+  const heroAlignment = content.heroAlignment === 'LEFT' ? 'LEFT' : 'CENTER';
+  const heroHeight = ['COMPACT', 'TALL'].includes(content.heroHeight) ? content.heroHeight : 'STANDARD';
+  const heroOverlay = ['LIGHT', 'DARK'].includes(content.heroOverlay) ? content.heroOverlay : 'MEDIUM';
 
   const productDetails = content.productDetails || {};
   const sizeGuide = content.sizeGuide || {};
@@ -487,8 +491,16 @@ export default function CampaignLandingClient({
           position: absolute;
           inset: 0;
           z-index: -1;
-          background: linear-gradient(90deg, rgba(22,8,12,.76), rgba(22,8,12,.34));
+          background: var(--hero-overlay, linear-gradient(90deg, rgba(22,8,12,.58), rgba(22,8,12,.28)));
         }
+        .hero.overlay-light { --hero-overlay: linear-gradient(90deg, rgba(22,8,12,.28), rgba(22,8,12,.12)); }
+        .hero.overlay-medium { --hero-overlay: linear-gradient(90deg, rgba(22,8,12,.58), rgba(22,8,12,.28)); }
+        .hero.overlay-dark { --hero-overlay: linear-gradient(90deg, rgba(22,8,12,.78), rgba(22,8,12,.48)); }
+        .hero.hero-compact { min-height: 300px; padding-top: 34px; padding-bottom: 34px; }
+        .hero.hero-standard { min-height: 430px; }
+        .hero.hero-tall { min-height: 560px; }
+        .hero.align-left { text-align: left; align-items: flex-start; }
+        .hero.align-center { text-align: center; align-items: center; }
         .hero.has-image .eyebrow,
         .hero.has-image h1 { color: #fff; }
         .hero.has-image p { color: rgba(255,255,255,.9); }
@@ -1151,15 +1163,13 @@ export default function CampaignLandingClient({
 
       {/* HERO SECTION */}
 
-      <section className={`hero ${heroImageUrl ? 'has-image' : ''} ${heroStyle === 'SPLIT' ? 'split-hero' : ''}`}>
+      <section className={`hero ${heroImageUrl ? 'has-image' : ''} ${heroStyle === 'SPLIT' ? 'split-hero' : ''} hero-${heroHeight.toLowerCase()} align-${heroAlignment.toLowerCase()} overlay-${heroOverlay.toLowerCase()}`}>
         {heroImageUrl && (
           <div className="hero-background" aria-hidden="true">
             <img src={heroImageUrl} alt="" />
           </div>
         )}
-        <div className="eyebrow">
-          NORASHA · PREMIUM COLLECTION
-        </div>
+        {heroEyebrow && <div className="eyebrow">{heroEyebrow}</div>}
 
         <h1>{heroTitle}</h1>
 
