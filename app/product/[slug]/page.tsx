@@ -76,6 +76,30 @@ export default async function ProductDetailsPage({ params }: PageProps) {
       </div>
       <SiteHeader brandName="NORASHA" logoUrl={brand.logoUrl} />
 
+      <nav
+        aria-label="Breadcrumb"
+        style={{
+          width: '100%',
+          maxWidth: 1200,
+          margin: '20px auto 0',
+          color: '#7a6c70',
+          fontSize: 12,
+          lineHeight: 1.6,
+        }}
+      >
+        <Link href="/" style={{ color: '#88001B', textDecoration: 'none' }}>Home</Link>
+        {' / '}
+        {product.category ? (
+          <Link href={`/category/${product.category.slug}`} style={{ color: '#88001B', textDecoration: 'none' }}>
+            {product.category.name}
+          </Link>
+        ) : (
+          <span>Products</span>
+        )}
+        {' / '}
+        <span>{product.name}</span>
+      </nav>
+
       {/* Product Layout */}
       <section
         style={{
