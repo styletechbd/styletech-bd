@@ -297,6 +297,8 @@ export default function CampaignLandingClient({
           background: #fff;
           color: #171717;
           font-family: 'DM Sans', sans-serif;
+          /* Do not create an overflow scroll-container that can disable sticky positioning. */
+          overflow-x: clip !important;
         }
 
         button,
@@ -352,6 +354,15 @@ export default function CampaignLandingClient({
           overflow-x: clip;
           background: #fff;
           color: #171717;
+        }
+
+        /* The shared global stylesheet sets .header back to position: relative.
+           Re-assert sticky specifically for the campaign page and keep it above sections. */
+        .campaign-page > .header {
+          position: sticky !important;
+          top: 0 !important;
+          z-index: 10000 !important;
+          align-self: flex-start;
         }
 
         @keyframes luxuryFade {
