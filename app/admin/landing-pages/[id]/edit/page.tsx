@@ -264,6 +264,11 @@ export default async function EditLandingPage({ params }: PageProps) {
             </h2>
 
             <div style={{ marginBottom: '20px' }}>
+              <label htmlFor="heroEyebrow" style={labelStyle}>Small Label / Eyebrow Text</label>
+              <input id="heroEyebrow" name="heroEyebrow" type="text" maxLength={120} defaultValue={getString(content, 'heroEyebrow') || 'NORASHA · PREMIUM COLLECTION'} placeholder="NORASHA · PREMIUM COLLECTION" style={inputStyle} />
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
               <label htmlFor="heroTitle" style={labelStyle}>
                 Main Headline
               </label>
@@ -300,6 +305,26 @@ export default async function EditLandingPage({ params }: PageProps) {
               {heroImageUrl && <img src={heroImageUrl} alt="Current campaign hero banner" style={{ display: 'block', width: '100%', maxHeight: '220px', objectFit: 'cover', borderRadius: '10px', marginBottom: '12px' }} />}
               <input id="heroImage" name="heroImage" type="file" accept="image/jpeg,image/png,image/webp" style={inputStyle} />
               <p style={{ color: '#999', fontSize: '12px', margin: '8px 0 0' }}>JPG, PNG বা WEBP · সর্বোচ্চ ৫ MB। নতুন ছবি আপলোড করলে আগের ব্যানার বদলে যাবে।</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+              <div>
+                <label htmlFor="heroAlignment" style={labelStyle}>Text Alignment</label>
+                <select id="heroAlignment" name="heroAlignment" defaultValue={getString(content, 'heroAlignment') || 'CENTER'} style={inputStyle}>
+                  <option value="CENTER">Center</option><option value="LEFT">Left</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="heroHeight" style={labelStyle}>Banner Height</label>
+                <select id="heroHeight" name="heroHeight" defaultValue={getString(content, 'heroHeight') || 'STANDARD'} style={inputStyle}>
+                  <option value="COMPACT">Compact</option><option value="STANDARD">Standard</option><option value="TALL">Tall</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="heroOverlay" style={labelStyle}>Image Overlay</label>
+                <select id="heroOverlay" name="heroOverlay" defaultValue={getString(content, 'heroOverlay') || 'MEDIUM'} style={inputStyle}>
+                  <option value="LIGHT">Light</option><option value="MEDIUM">Medium</option><option value="DARK">Dark</option>
+                </select>
+              </div>
             </div>
             <div style={{ marginBottom: '20px' }}>
               <label htmlFor="heroStyle" style={labelStyle}>Hero Banner Style</label>
