@@ -109,7 +109,7 @@ export default async function CampaignLandingPage({
       footerText={brand.footerText || brand.tagline}
       contactEmail={brand.contactEmail}
       contactAddress={brand.contactAddress}
-      whatsappPhone={process.env.NORASHA_WHATSAPP_NUMBER || ''}
+      whatsappPhone={process.env.NORASHA_WHATSAPP_NUMBER || '8801601748748'}
     />
   );
 }
