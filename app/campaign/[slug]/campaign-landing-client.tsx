@@ -92,6 +92,8 @@ export default function CampaignLandingClient({
 
   const buttonText =
     content.buttonText || 'এখনই অর্ডার করুন';
+  const heroImageUrl = typeof content.heroImageUrl === 'string' ? content.heroImageUrl : '';
+  const heroStyle = content.heroStyle === 'SPLIT' ? 'SPLIT' : 'IMAGE_BACKGROUND';
 
   const productDetails = content.productDetails || {};
   const sizeGuide = content.sizeGuide || {};
@@ -443,7 +445,7 @@ export default function CampaignLandingClient({
           position: relative;
           isolation: isolate;
           overflow: hidden;
-          padding: 85px 6% 75px;
+          padding: 38px 6% 42px;
           text-align: center;
           background:
             radial-gradient(
@@ -466,6 +468,33 @@ export default function CampaignLandingClient({
           background: rgba(255,255,255,.75);
           filter: blur(25px);
         }
+
+
+        .hero.has-image {
+          display: flex;
+          min-height: 430px;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 56px 6%;
+          background: #2a2022;
+          color: #fff;
+        }
+        .hero-background { position: absolute; inset: 0; z-index: -2; }
+        .hero-background img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+        .hero.has-image::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          background: linear-gradient(90deg, rgba(22,8,12,.76), rgba(22,8,12,.34));
+        }
+        .hero.has-image .eyebrow,
+        .hero.has-image h1 { color: #fff; }
+        .hero.has-image p { color: rgba(255,255,255,.9); }
+        .hero.split-hero { min-height: 340px; text-align: left; align-items: flex-start; }
+        .hero.split-hero h1,
+        .hero.split-hero p { margin-left: 0; margin-right: 0; }
 
         .eyebrow {
           color: var(--luxury-red);
@@ -1017,14 +1046,16 @@ export default function CampaignLandingClient({
         @media (max-width: 760px) {
           .campaign-header { padding: 15px 5%; }
           .brand-logo { font-size: 17px; }
-          .hero { padding: 58px 6% 52px; }
+          .hero { padding: 28px 6% 32px; }
+          .hero.has-image { min-height: 330px; padding: 38px 6%; }
+          .hero.split-hero { min-height: 300px; }
 
           .hero h1 {
             font-size: clamp(30px, 9vw, 43px);
           }
 
           .hero p { font-size: 14px; }
-          .main-content { padding: 38px 5%; }
+          .main-content { padding: 28px 5%; }
 
           .product-grid {
             grid-template-columns: 1fr;
