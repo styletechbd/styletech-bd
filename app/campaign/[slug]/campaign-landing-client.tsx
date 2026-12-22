@@ -111,14 +111,14 @@ export default function CampaignLandingClient({
 
   const selectedImage = images[activeImage] || '';
 
-  const normalizedWhatsApp = whatsappPhone.replace(/\\D/g, '').replace(/^0/, '880');
+  const normalizedWhatsApp = whatsappPhone.replace(/\D/g, '').replace(/^0/, '880');
   const whatsappMessage = [
     `Hello NORASHA, I would like to order: ${product.name}`,
     `Price: Tk ${product.price}`,
     `Quantity: ${quantity}`,
     selectedSize ? `Size: ${selectedSize}` : '',
     `Product: https://norashalife.com/campaign/${campaign.slug}`,
-  ].filter(Boolean).join('\\n');
+  ].filter(Boolean).join('\n');
   const whatsappHref = normalizedWhatsApp
     ? `https://wa.me/${normalizedWhatsApp}?text=${encodeURIComponent(whatsappMessage)}`
     : '';
