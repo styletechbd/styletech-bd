@@ -64,6 +64,25 @@ export default async function CampaignLandingPage({
 
   const product = campaign.product;
 
+  const relatedProducts = await prisma.product.findMany({
+    where: {
+      brandId: brand.id,
+      isActive: true,
+      id: { not: product.id },
+      ...(product.categoryId ? { categoryId: product.categoryId } : {}),
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 4,
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      price: true,
+      imageUrl: true,
+      categoryId: true,
+    },
+  });
+
   const savedGalleryIds = getStringArray(
     campaign.content,
     'galleryImageIds'
@@ -91,6 +110,7 @@ export default async function CampaignLandingPage({
         slug: campaign.slug,
         content: campaign.content,
       }}
+      relatedProducts={relatedProducts}
       product={{
         id: product.id,
         name: product.name,
