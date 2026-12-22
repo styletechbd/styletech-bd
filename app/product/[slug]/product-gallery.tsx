@@ -613,6 +613,7 @@ export function ProductPurchasePanel({
         style={{
           color: '#171717',
           fontSize: 'clamp(23px, 3vw, 34px)',
+          fontFamily: 'Playfair Display, Georgia, serif',
           lineHeight: 1.35,
           fontWeight: 700,
           margin: 0,
@@ -816,9 +817,9 @@ export function ProductPurchasePanel({
           style={{
             minWidth: 0,
             padding: '15px 5px',
-            background: '#171717',
-            color: gold,
-            border: `1px solid ${gold}`,
+            background: '#88001B',
+            color: '#ffffff',
+            border: '1px solid #88001B',
             borderRadius: 5,
             fontWeight: 800,
             fontSize: 11,
@@ -843,9 +844,9 @@ export function ProductPurchasePanel({
           style={{
             minWidth: 0,
             padding: '15px 5px',
-            background: stock > 0 ? gold : '#555',
-            color: '#090909',
-            border: `1px solid ${gold}`,
+            background: stock > 0 ? '#A94E5D' : '#777',
+            color: '#ffffff',
+            border: '1px solid #A94E5D',
             borderRadius: 5,
             fontWeight: 800,
             fontSize: 11,
