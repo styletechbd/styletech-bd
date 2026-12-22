@@ -844,14 +844,19 @@ export function ProductPurchasePanel({
           style={{
             minWidth: 0,
             padding: '15px 5px',
-            background: stock > 0 ? '#A94E5D' : '#777',
+            background: stock > 0 ? '#A6002B' : '#777777',
             color: '#ffffff',
-            border: '1px solid #A94E5D',
-            borderRadius: 5,
-            fontWeight: 800,
-            fontSize: 11,
+            border: '1px solid #A6002B',
+            borderRadius: 6,
+            fontWeight: 900,
+            fontSize: 12,
+            letterSpacing: '0.45px',
             cursor: stock > 0 && actionLoading === null ? 'pointer' : 'not-allowed',
-            opacity: stock > 0 && actionLoading === null ? 1 : 0.5,
+            opacity: stock > 0 ? 1 : 0.55,
+            filter: 'none',
+            boxShadow: stock > 0 ? '0 5px 14px rgba(166, 0, 43, 0.28)' : 'none',
+            textShadow: 'none',
+            transition: 'background 160ms ease, box-shadow 160ms ease, transform 160ms ease',
           }}
         >
           {actionLoading === 'checkout' ? (
