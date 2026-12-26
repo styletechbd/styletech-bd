@@ -1240,9 +1240,13 @@ export default function CampaignLandingClient({
           .hero.has-image { min-height: 330px; padding: 38px 6%; }
           .hero.has-image .hero-background--desktop { display: none; }
           .hero.has-image .hero-background--mobile { display: block; }
-          .hero.has-image .hero-background--mobile img { object-fit: cover; object-position: center center; }
+          /* Keep the complete mobile artwork visible instead of cropping its sides. */
+          .hero.has-image .hero-background--mobile { background: #2a2022; }
+          .hero.has-image .hero-background--mobile img { object-fit: contain; object-position: center center; }
           .hero.has-image:not(:has(.hero-background--mobile)) .hero-background--desktop { display: block; }
-          .hero.has-image:not(:has(.hero-background--mobile)) .hero-background--desktop img { object-position: center 42%; }
+          /* Fallback to the full desktop artwork on mobile when no mobile-specific image exists. */
+          .hero.has-image:not(:has(.hero-background--mobile)) .hero-background--desktop { background: #2a2022; }
+          .hero.has-image:not(:has(.hero-background--mobile)) .hero-background--desktop img { object-fit: contain; object-position: center center; }
           .hero.has-image { min-height: clamp(470px, 125vw, 620px); padding: 48px 7% 56px; }
           .hero.has-image .eyebrow { font-size: 10px; letter-spacing: 2px; line-height: 1.5; }
           .hero.has-image h1 { max-width: 100%; margin: 18px auto; font-size: clamp(30px, 8.5vw, 40px); line-height: 1.12; overflow-wrap: anywhere; }
