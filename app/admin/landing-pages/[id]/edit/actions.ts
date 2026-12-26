@@ -101,6 +101,8 @@ export async function saveCampaignContent(formData: FormData) {
       : {};
 
 
+  const campaignBrandId = campaign.brandId;
+
   const allowedTypes: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   async function uploadHeroImage(fieldName: string, label: string, existingUrl: unknown) {
     const file = formData.get(fieldName);
@@ -114,7 +116,7 @@ export async function saveCampaignContent(formData: FormData) {
       (file.type === 'image/png' && buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
       (file.type === 'image/webp' && buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP');
     if (!validSignature) throw new Error(`Invalid ${label.toLowerCase()}.`);
-    const filePath = `${campaign.brandId}/campaign-hero/${randomUUID()}.${allowedTypes[file.type]}`;
+    const filePath = `${campaignBrandId}/campaign-hero/${randomUUID()}.${allowedTypes[file.type]}`;
     const { error } = await supabaseAdmin.storage.from('product-images').upload(filePath, buffer, { contentType: file.type, upsert: false });
     if (error) throw new Error(error.message);
     return supabaseAdmin.storage.from('product-images').getPublicUrl(filePath).data.publicUrl;
