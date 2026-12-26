@@ -104,6 +104,7 @@ export default function CampaignLandingClient({
   const buttonText =
     content.buttonText || 'এখনই অর্ডার করুন';
   const heroImageUrl = typeof content.heroImageUrl === 'string' ? content.heroImageUrl : '';
+  const mobileHeroImageUrl = typeof content.mobileHeroImageUrl === 'string' ? content.mobileHeroImageUrl : '';
   const heroStyle = content.heroStyle === 'SPLIT' ? 'SPLIT' : 'IMAGE_BACKGROUND';
   const heroEyebrow = typeof content.heroEyebrow === 'string' ? content.heroEyebrow : 'NORASHA · PREMIUM COLLECTION';
   const heroAlignment = content.heroAlignment === 'LEFT' ? 'LEFT' : 'CENTER';
@@ -509,7 +510,8 @@ export default function CampaignLandingClient({
           color: #fff;
         }
         .hero-background { position: absolute; inset: 0; z-index: -2; }
-        .hero-background img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+        .hero-background img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+        .hero-background--mobile { display: none; }
         .hero.has-image::after {
           content: '';
           position: absolute;
@@ -1236,6 +1238,16 @@ export default function CampaignLandingClient({
           .brand-logo { font-size: 17px; }
           .hero { padding: 28px 6% 32px; }
           .hero.has-image { min-height: 330px; padding: 38px 6%; }
+          .hero.has-image .hero-background--desktop { display: none; }
+          .hero.has-image .hero-background--mobile { display: block; }
+          .hero.has-image .hero-background--mobile img { object-fit: cover; object-position: center center; }
+          .hero.has-image:not(:has(.hero-background--mobile)) .hero-background--desktop { display: block; }
+          .hero.has-image:not(:has(.hero-background--mobile)) .hero-background--desktop img { object-position: center 42%; }
+          .hero.has-image { min-height: clamp(470px, 125vw, 620px); padding: 48px 7% 56px; }
+          .hero.has-image .eyebrow { font-size: 10px; letter-spacing: 2px; line-height: 1.5; }
+          .hero.has-image h1 { max-width: 100%; margin: 18px auto; font-size: clamp(30px, 8.5vw, 40px); line-height: 1.12; overflow-wrap: anywhere; }
+          .hero.has-image p { max-width: 32rem; font-size: 14px; line-height: 1.65; }
+          .hero.has-image .hero-button { margin-top: 24px; padding: 14px 28px; }
           .hero.split-hero { min-height: 300px; }
 
           .hero h1 {
@@ -1341,8 +1353,13 @@ export default function CampaignLandingClient({
 
       <section className={`hero ${heroImageUrl ? 'has-image' : ''} ${heroStyle === 'SPLIT' ? 'split-hero' : ''} hero-${heroHeight.toLowerCase()} align-${heroAlignment.toLowerCase()} overlay-${heroOverlay.toLowerCase()}`}>
         {heroImageUrl && (
-          <div className="hero-background" aria-hidden="true">
+          <div className="hero-background hero-background--desktop" aria-hidden="true">
             <img src={heroImageUrl} alt="" />
+          </div>
+        )}
+        {mobileHeroImageUrl && (
+          <div className="hero-background hero-background--mobile" aria-hidden="true">
+            <img src={mobileHeroImageUrl} alt="" />
           </div>
         )}
         {heroEyebrow && <div className="eyebrow">{heroEyebrow}</div>}
