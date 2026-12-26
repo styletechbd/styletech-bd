@@ -101,22 +101,29 @@ export async function saveCampaignContent(formData: FormData) {
       : {};
 
 
-  let heroImageUrl = typeof previousContent.heroImageUrl === 'string' ? previousContent.heroImageUrl : '';
-  const heroImage = formData.get('heroImage');
-  if (heroImage instanceof File && heroImage.size > 0) {
-    const allowedTypes: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-    if (heroImage.size > 5 * 1024 * 1024 || !allowedTypes[heroImage.type]) throw new Error('Hero banner must be JPG, PNG or WEBP and no larger than 5MB.');
-    const buffer = Buffer.from(await heroImage.arrayBuffer());
+  const campaignBrandId = campaign.brandId;
+
+  const allowedTypes: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  async function uploadHeroImage(fieldName: string, label: string, existingUrl: unknown) {
+    const file = formData.get(fieldName);
+    if (!(file instanceof File) || file.size === 0) return typeof existingUrl === 'string' ? existingUrl : '';
+    if (file.size > 5 * 1024 * 1024 || !allowedTypes[file.type]) {
+      throw new Error(`${label} must be JPG, PNG or WEBP and no larger than 5MB.`);
+    }
+    const buffer = Buffer.from(await file.arrayBuffer());
     const validSignature =
-      (heroImage.type === 'image/jpeg' && buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) ||
-      (heroImage.type === 'image/png' && buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
-      (heroImage.type === 'image/webp' && buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP');
-    if (!validSignature) throw new Error('Invalid hero banner image.');
-    const filePath = `${campaign.brandId}/campaign-hero/${randomUUID()}.${allowedTypes[heroImage.type]}`;
-    const { error } = await supabaseAdmin.storage.from('product-images').upload(filePath, buffer, { contentType: heroImage.type, upsert: false });
+      (file.type === 'image/jpeg' && buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) ||
+      (file.type === 'image/png' && buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
+      (file.type === 'image/webp' && buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP');
+    if (!validSignature) throw new Error(`Invalid ${label.toLowerCase()}.`);
+    const filePath = `${campaignBrandId}/campaign-hero/${randomUUID()}.${allowedTypes[file.type]}`;
+    const { error } = await supabaseAdmin.storage.from('product-images').upload(filePath, buffer, { contentType: file.type, upsert: false });
     if (error) throw new Error(error.message);
-    heroImageUrl = supabaseAdmin.storage.from('product-images').getPublicUrl(filePath).data.publicUrl;
+    return supabaseAdmin.storage.from('product-images').getPublicUrl(filePath).data.publicUrl;
   }
+
+  const heroImageUrl = await uploadHeroImage('heroImage', 'Desktop hero image', previousContent.heroImageUrl);
+  const mobileHeroImageUrl = await uploadHeroImage('mobileHeroImage', 'Mobile hero image', previousContent.mobileHeroImageUrl);
 
   await prisma.landingPage.update({
     where: {
@@ -136,6 +143,7 @@ export async function saveCampaignContent(formData: FormData) {
         heroOverlay,
         buttonText,
         heroImageUrl,
+        mobileHeroImageUrl,
         heroStyle,
         productDetails: {
           material,

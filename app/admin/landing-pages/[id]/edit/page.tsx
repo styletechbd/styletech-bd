@@ -99,6 +99,7 @@ export default async function EditLandingPage({ params }: PageProps) {
     : null;
 
   const heroImageUrl = getString(content, 'heroImageUrl');
+  const mobileHeroImageUrl = getString(content, 'mobileHeroImageUrl');
 
   const sizeGuide = (
     content &&
@@ -304,7 +305,13 @@ export default async function EditLandingPage({ params }: PageProps) {
               <label htmlFor="heroImage" style={labelStyle}>Hero Banner Image / ব্যানার ছবি</label>
               {heroImageUrl && <img src={heroImageUrl} alt="Current campaign hero banner" style={{ display: 'block', width: '100%', maxHeight: '220px', objectFit: 'cover', borderRadius: '10px', marginBottom: '12px' }} />}
               <input id="heroImage" name="heroImage" type="file" accept="image/jpeg,image/png,image/webp" style={inputStyle} />
-              <p style={{ color: '#999', fontSize: '12px', margin: '8px 0 0' }}>JPG, PNG বা WEBP · সর্বোচ্চ ৫ MB। নতুন ছবি আপলোড করলে আগের ব্যানার বদলে যাবে।</p>
+              <p style={{ color: '#999', fontSize: '12px', margin: '8px 0 0' }}>Desktop / Laptop-এর জন্য Wide Banner (প্রস্তাবিত 1920×700 px)। সর্বোচ্চ ৫ MB।</p>
+            </div>
+            <div style={{ marginBottom: '20px', padding: '18px', border: '1px solid #e8e8ec', borderRadius: '12px', background: '#fbfafb' }}>
+              <label htmlFor="mobileHeroImage" style={labelStyle}>Mobile Hero Banner Image / মোবাইল ব্যানার (ঐচ্ছিক)</label>
+              {mobileHeroImageUrl && <img src={mobileHeroImageUrl} alt="Current mobile campaign hero banner" style={{ display: 'block', width: 'min(100%, 240px)', maxHeight: '300px', objectFit: 'contain', objectPosition: 'top', borderRadius: '10px', marginBottom: '12px', background: '#f1eef0' }} />}
+              <input id="mobileHeroImage" name="mobileHeroImage" type="file" accept="image/jpeg,image/png,image/webp" style={inputStyle} />
+              <p style={{ color: '#777', fontSize: '12px', lineHeight: 1.6, margin: '8px 0 0' }}>মোবাইলের জন্য আলাদা Portrait Banner আপলোড করুন (প্রস্তাবিত 1080×1350 px বা 4:5)। সর্বোচ্চ ৫ MB। এটি শুধু মোবাইলে দেখাবে। না দিলে Desktop Banner-টি মোবাইলে smart positioning দিয়ে দেখানো হবে।</p>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '16px', marginBottom: '20px' }}>
               <div>
